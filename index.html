@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RM Digital Studio, jasa pembuatan web untuk pendidikan dan bisnis</title>
+<meta name="description" content="Absen, SPP, nota, dan stok yang masih di kertas dibuatkan jadi web. Untuk sekolah, bimbel, usaha, dan kebutuhan lain. Pilih fiturnya, lanjut di WhatsApp.">
+<meta name="theme-color" content="#031444">
+<meta property="og:type" content="website"><meta property="og:locale" content="id_ID">
+<meta property="og:title" content="RM Digital Studio"><meta property="og:description" content="Kerjaan di kertas, kami jadikan web. Untuk pendidikan, bisnis, dan kebutuhan lain."><meta property="og:image" content="img/bagikan.jpg">
+<link rel="icon" href="img/ikon.png"><link rel="apple-touch-icon" href="img/ikon.png">
+<link rel="preload" href="fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/situs.css?v=9df06bb7">
+</head>
+<body>
+<a class="lompat" href="#layanan">Langsung ke isi</a>
+<header class="atas" id="atas"><div class="isi">
+  <a class="merek" href="#beranda" aria-label="RM Digital Studio, ke atas"><img src="img/tanda-putih.png" width="58" height="35" alt=""><span>RM Digital Studio</span></a>
+  <nav id="nav" aria-label="Menu utama">
+    <a href="#beranda" aria-current="true">Beranda</a><a href="#layanan">Layanan</a><a href="#portfolio">Portfolio</a><a href="#paket">Paket</a><a href="#alur">Alur Pemesanan</a><a href="#testimoni" id="navTesti" hidden>Testimoni</a><a href="#faq">FAQ</a><a href="#kontak">Kontak</a>
+  </nav>
+  <button type="button" class="tombol kecil" data-minta>Konsultasi Sekarang</button>
+  <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Buka menu"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+</div></header>
+
+<main>
+<section class="panggung" id="beranda" aria-label="Beranda"><div class="pin">
+  <picture><source media="(min-width:900px)" srcset="img/panggung-lebar.webp" width="1280" height="652"><img class="poster" src="img/panggung-hp.webp" width="390" height="470" alt="Kertas absen, kartu SPP, dan nota berserakan di depan laptop yang layarnya masih kosong" fetchpriority="high"></picture>
+  <canvas id="meja" aria-hidden="true"></canvas>
+  <div class="lapis">
+    <div class="langkah"><div class="isi"><div>
+      <h1 id="judul">Kerjaan di kertas, kami jadikan web</h1>
+      <p id="deskripsi">Absen, SPP, nota, stok. Untuk sekolah, bimbel, dan usaha yang ingin datanya rapi di satu tempat.</p>
+      <div class="aksi"><button type="button" class="tombol" data-minta>Konsultasi Sekarang</button><a class="tombol garis" href="#portfolio">Lihat Portfolio</a></div>
+    </div></div></div>
+    <div class="langkah"><div class="isi"><div>
+      <h2>Alurnya dirapikan dulu</h2>
+      <p>Siapa yang mengisi, siapa yang memeriksa, laporan apa yang dibutuhkan. Semua dicatat sebelum web dibuat.</p>
+    </div></div></div>
+    <div class="langkah"><div class="isi"><div>
+      <h2>Lalu jadi satu web</h2>
+      <p>Dibuka dari laptop atau HP. Datanya masuk ke Google Sheets milikmu sendiri.</p>
+      <div class="aksi"><button type="button" class="tombol" data-minta>Konsultasi Sekarang</button></div>
+    </div></div></div>
+    <div class="jalur"><div class="isi"><div><button type="button" data-ke="0"><i></i>Kertas</button><button type="button" data-ke=".43"><i></i>Rapi</button><button type="button" data-ke="1"><i></i>Web</button></div></div></div>
+  </div>
+</div></section>
+
+<section class="layanan" id="layanan"><div class="isi">
+  <div class="kepala"><h2>Untuk sekolah, usaha, dan kebutuhan lain</h2><p>Ketuk fitur yang kamu butuhkan. Pilihanmu langsung masuk ke form request.</p></div>
+  <div class="kisi-layanan" id="isiLayanan"></div>
+</div></section>
+
+<section class="portfolio" id="portfolio"><div class="isi">
+  <div class="kepala dua"><div><h2 id="judulPorto">Portfolio</h2><p id="ketPorto"></p></div><div class="saring" id="saring" role="group" aria-label="Saring portfolio"></div></div>
+  <ul class="rak" id="rak"></ul>
+</div></section>
+
+<section class="paket" id="paket"><div class="isi">
+  <div class="kepala"><h2>Pilih yang paling dekat dengan kebutuhanmu</h2><p>Biayanya dibicarakan langsung lewat WhatsApp setelah kebutuhanmu jelas.</p></div>
+  <div class="kisi-paket" id="isiPaket"></div>
+</div></section>
+
+<section class="alur" id="alur"><div class="isi">
+  <div class="kepala"><h2>Alur pemesanan</h2></div>
+  <ol class="nota">
+    <li><b>1</b><h3>Kirim request</h3><p>Isi form singkat di sini, atau langsung chat.</p></li>
+    <li><b>2</b><h3>Konsultasi</h3><p>Kebutuhanmu dibahas lewat WhatsApp.</p></li>
+    <li><b>3</b><h3>Rancangan</h3><p>Kamu melihat gambaran tampilannya dulu.</p></li>
+    <li><b>4</b><h3>Pembuatan</h3><p>Web dibuat mengikuti rancangan itu.</p></li>
+    <li><b>5</b><h3>Dicoba bersama</h3><p>Yang masih kurang dicatat lalu dirapikan.</p></li>
+    <li><b>6</b><h3>Serah terima</h3><p>Web aktif, panduan pemakaian diberikan.</p></li>
+  </ol>
+</div></section>
+
+<section class="testimoni" id="testimoni" hidden><div class="isi">
+  <div class="kepala"><h2>Kata yang sudah memakai</h2></div>
+  <div class="kisi-testi" id="isiTesti"></div>
+</div></section>
+
+<section class="faq" id="faq"><div class="isi">
+  <div class="kepala"><h2>Pertanyaan yang sering masuk</h2><p>Belum terjawab? <button type="button" class="tautan" data-wa>Tanya lewat WhatsApp</button></p></div>
+  <div id="isiFaq"></div>
+</div></section>
+
+<section class="kontak" id="kontak"><div class="isi">
+  <div><h2>Ada pekerjaan yang masih di kertas?</h2><p>Ceritakan dulu. Tidak harus langsung jadi pesan.</p><ul class="kanal" id="kanal"></ul></div>
+  <div class="aksi"><button type="button" class="tombol" data-minta>Konsultasi Sekarang</button><button type="button" class="tombol garis" data-wa><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>Chat WhatsApp</button></div>
+</div></section>
+</main>
+
+<footer class="kaki"><div class="isi">
+  <a class="merek" href="#beranda" aria-label="RM Digital Studio, ke atas"><img src="img/tanda-putih.png" width="58" height="35" alt=""><span>RM Digital Studio</span></a>
+  <nav aria-label="Tautan bawah"><a href="#layanan">Layanan</a><a href="#portfolio">Portfolio</a><a href="#paket">Paket</a><a href="#alur">Alur Pemesanan</a><a href="#faq">FAQ</a><a href="privasi.html">Kebijakan Privasi</a></nav>
+  <p>© <span id="tahun">2026</span> RM Digital Studio</p>
+</div></footer>
+
+<div class="bawah" id="bawah"><button type="button" class="tombol" data-minta>Konsultasi Sekarang</button><button type="button" class="tombol ikon" data-wa aria-label="Chat WhatsApp"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg></button></div>
+
+<dialog class="popup" id="popup" aria-labelledby="popJudul"></dialog>
+<div class="kabar" id="kabar" role="status" aria-live="polite" hidden></div>
+<noscript><p class="tanpa-js">Aktifkan JavaScript untuk mengisi form request.</p></noscript>
+
+<script src="js/config.js?v=9df06bb7" defer></script>
+<script src="js/ikon.js?v=9df06bb7" defer></script>
+<script src="js/kertas.js?v=9df06bb7" defer></script>
+<script src="js/request.js?v=9df06bb7" defer></script>
+<script src="js/situs.js?v=9df06bb7" defer></script>
+</body>
+</html>
