@@ -1,4 +1,4 @@
-/* panggung.js: panggung Layanan. Bangunan berputar, isinya terurai saat digulir, lalu panel pilihan fitur.
+/* panggung.js: panggung Layanan. Ruang berputar, isinya terurai saat digulir, lalu panel pilihan fitur.
    Berasal dari kit landing-panggung-3d. Tidak menampilkan harga. Data lewat Panggung.isi({ item: [{ grup, judul, uraian, fitur: [] }] }).
    Tombol di panel mengirim peristiwa `panggung:pilih` dengan detail { grup, fitur: [] }. */
 (function (W, D) {
@@ -12,7 +12,7 @@
   function gl() { try { var g = D.createElement('canvas').getContext('webgl2'); if (!g) return false; var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (x) { return false; } }
   function hp() { return innerWidth < 760 || matchMedia('(pointer: coarse)').matches; }
   function slug(k) { return k.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  function foto3d(n) { var j = GAMBAR + n + '.webp'; return (W.__ASET && W.__ASET[j]) || j; }   // __ASET = peta gambar tertanam milik skill appweb-demo-mandiri
+  function foto3d(n) { var j = GAMBAR + n + '.webp'; return (W.__ASET && W.__ASET[j]) || j + '?v=c8eee65f'; }   // __ASET = peta gambar tertanam milik skill appweb-demo-mandiri
 
   /* ---------- isi dari app ---------- */
   function isi(d) {
@@ -51,8 +51,8 @@
     if (awal && nama.dataset.t === k) pasNama(); else { nama.dataset.t = k; huruf(tampil(k), arah); } info(); if (label.length) kosongkan(); if (M) { M.ke(i); lanjutkan(); }
   }
   function geserKe(d) { pilih((kini + d + daftar.length) % daftar.length, d); }
-  /* mode penutup: benda berikutnya disiapkan saat senggang. Mode etalase: semuanya sudah disiapkan sebelum 3D ditampilkan */
-  var tl = 0; function lanjutkan() { clearTimeout(tl); if (M && !M.etalase) tl = setTimeout(function () { if (M) M.siapkan(kini + 1); }, 900); }
+  /* ruang lain dimuat berurutan di belakang setelah yang di depan tampil */
+  var tl = 0; function lanjutkan() { clearTimeout(tl); tl = setTimeout(function () { var m = M; if (m) daftar.reduce(function (p, x, i) { return p.then(function () { return M === m && m.siapkan(kini + i); }); }, Promise.resolve()).catch(function () { }); }, 300); }
 
   /* ---------- label yang menunjuk bagian ---------- */
   var kotak = qs('.pg-label'), garis = qs('.pg-garis'), label = [], NS = 'http://www.w3.org/2000/svg';
@@ -80,11 +80,11 @@
     if (M) { M.tampil(b.bottom > 0 && b.top < innerHeight && !D.hidden); M.urai(halus((q - .06) / .34) * (1 - halus((q - .6) / .17))); }
     if (f !== fase) { fase = f; A.dataset.fase = f; qsa('[data-f]').forEach(function (x) { x.inert = +x.dataset.f !== f; }); tata(); } else if (M) taruhLabel(M.kini || 0);
   }
-  function ruang(s) { var L = layar.getBoundingClientRect(), n = nama.getBoundingClientRect(), g = parseFloat(nama.style.fontSize) || 100, h = qs('.pg-harga'), t = (s && !h.hidden ? h : qs('.pg-putar')).getBoundingClientRect(); var a = n.top - L.top + g * .56, b = t.top - L.top - (s ? 12 : 18); return { atas: a + (b - a) * (s ? .3 : .22), bawah: b }; }   // bangunan lebih tinggi dari piring saji: ruangnya dikecilkan supaya nama besar tetap terbaca
+  function ruang(s) { var g = parseFloat(nama.style.fontSize) || 100, a = nama.offsetTop + g * .56, b = qs('.pg-bawah').offsetTop + qs('.pg-putar').offsetTop - Math.max(0, sisa) - (s ? 12 : 18); return { atas: a + (b - a) * (s ? .3 : .22), bawah: s ? b - (b - a) * .15 : b }; }   // ruangnya dikecilkan sedikit supaya nama besar tetap terbaca
   /* selama 3D disiapkan: gambar benda yang sama, dipasang tepat di posisi meja nanti (angka mengikuti 3d/poster.js & bingkai() di panggung3d.js) */
   function tg(a) { return 2.6 * Math.cos(a) + 2.05 * Math.sin(a); }
   function tataFoto() { if (statis || fase > 0) return; var r = ruang(innerWidth < 960), w = layar.clientWidth, tegak = w / layar.clientHeight < .8, s = Math.min((r.bawah - r.atas) / tg(tegak ? .27 : .2), w / (tegak ? (w > 600 ? 6 : 4.7) : 9)) / Math.min(345 / tg(.2), 1400 / 9); foto.style.width = 1400 * s + 'px'; foto.style.top = r.bawah - 560 * s + 'px'; }
-  function tata() { if (!M) return tataFoto(); var s = innerWidth < 960; M.tata(fase === 1 ? { x: s ? 0 : .15, y: s ? .11 : .035, jauh: 1.08 } : fase === 2 ? { x: s ? 0 : -.23, y: s ? -.16 : .06, jauh: s ? 1 : 1.1 } : ruang(s)); }
+  function tata() { if (!M) return tataFoto(); var s = innerWidth < 960; M.tata(fase === 1 ? { x: s ? 0 : .15, y: s ? .06 : .0, jauh: 1 } : fase === 2 ? { x: s ? 0 : -.23, y: s ? -.2 : .02, jauh: s ? 1.05 : 1.12 } : ruang(s)); }
   var minta = 0; addEventListener('scroll', function () { if (!minta) minta = requestAnimationFrame(function () { minta = 0; gulir(); }); }, { passive: true });
   var atasT = 0; function ukurKepala() { var k = D.getElementById('atas'); atasT = k ? k.offsetHeight : 0; }
   addEventListener('resize', function () { if (innerWidth === lebar && hp()) return; lebar = innerWidth; ukurKepala(); if (!statis && innerHeight < 480) return jadiStatis(); pasNama(); if (M) M.ukur(); tata(); gulir(); }); D.addEventListener('visibilitychange', gulir);
@@ -128,7 +128,7 @@
     if (M || statis || !W.Panggung3D) return; clearTimeout(tunda); var tunggu = data || K.tanpaData ? 0 : tMulai + 2500 - Date.now(); if (tunggu > 0) { tunda = setTimeout(mulai, tunggu); return; }   // data app ditunggu sebentar, lalu jalan tanpa itu
     (D.fonts && K.font ? D.fonts.load(K.font).catch(function () { }) : Promise.resolve()).then(function () {
       if (M || statis) return; try { namaM = (data && data.merek) || K.merek || ''; M = W.Panggung3D.buat(kanvas, daftar, { nama: namaM, ringan: hp(), saatGambar: function (u) { if (M) M.kini = u; taruhLabel(u); }, saatBerat: jadiStatis }); } catch (x) { return jadiStatis(); }
-      M.ke(kini); fase = -1; gulir(); var m = M; (function siap(i) { if (M !== m) return; if (m.etalase && i < daftar.length) { m.siapkan(kini + i); return void setTimeout(siap, 0, i + 1); } if (foto.complete && foto.naturalWidth) m.loncat(); A.classList.add('pg-siap'); lanjutkan(); })(1);
+      M.ke(kini); fase = -1; gulir(); var m = M; m.siapkan(kini).then(function () { if (M !== m) return; if (foto.complete && foto.naturalWidth) m.loncat(); A.classList.add('pg-siap'); lanjutkan(); }, function () { if (M === m) jadiStatis(); });
       kanvas.addEventListener('webglcontextlost', function (x) { x.preventDefault(); jadiStatis(); });
     });
   }

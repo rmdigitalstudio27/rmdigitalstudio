@@ -27,7 +27,7 @@ Yang dibuat otomatis: folder Drive, spreadsheet database, isi awal, kunci sesi, 
 ```
 git init
 git add .
-git commit -m "RM Digital Studio v1.0.0"
+git commit -m "RM Digital Studio v1.2.0"
 git branch -M main
 git remote add origin https://github.com/USERNAME/rm-studio.git
 git push -u origin main
@@ -44,12 +44,22 @@ Buka `https://ALAMAT-SITUS/admin/`.
 1. Masuk dengan akun Owner, tekan inisial nama di kanan atas, lalu ganti kata sandi.
 2. **Pengaturan, Kontak dan form**: isi nomor WhatsApp dan email penerima kabar.
 3. **Pengaturan, Terbitkan**: isi repo (`namaakun/rm-studio`) dan alamat situs. Buat fine-grained token di GitHub dengan akses **hanya repo ini** dan izin **Contents: Read and write**. Tempel, simpan, lalu **Uji sekarang**.
-4. **Produk**: tambahkan produk asli beserta tangkapan layarnya.
-5. **Isi Halaman**: sesuaikan paket dan FAQ.
+4. **Produk**: tambahkan produk asli beserta tangkapan layarnya, sampai 10 gambar per produk. Gambar pertama jadi sampul, sisanya bisa digeser pengunjung di Portfolio.
+5. **Isi Halaman**: sesuaikan paket dan FAQ. Di tab **Klien**, unggah logo klien yang sudah setuju ditampilkan. Di tab **Testimoni**, isi ucapan mereka. Kedua bagian itu baru muncul di situs setelah ada isinya.
 6. Tekan **Terbitkan**. Situs berubah sekitar 1 menit kemudian.
 7. Coba kirim satu request dari HP. Pesannya harus terbuka di WhatsApp dan datanya muncul di menu **Request**.
 
 Asisten AI opsional: **Pengaturan, Asisten AI**, isi satu kunci API, tekan **Uji**, nyalakan saklarnya, lalu terbitkan.
+
+## D. Memasang pembaruan
+
+Backend dulu, baru situsnya.
+
+1. Tempel ulang berkas `.gs` yang disebut di catatan pembaruan, simpan semuanya.
+2. **Deploy**, **Kelola deployment**, ikon pensil, **Versi baru**, **Deploy**. URL `/exec` tetap sama.
+3. Buka panel admin sekali. Sheet dan kolom baru dibuat sendiri, data lama tidak diubah.
+4. Di folder repo jalankan `git pull`, lalu salin isi ZIP pembaruan ke folder itu dan pilih **Ganti**. Jangan hapus folder `.git`, `konten.json`, dan `img/p`.
+5. `git add .`, `git commit -m "Pembaruan"`, `git push`, lalu tekan Ctrl+Shift+R di situs.
 
 ## Kalau ada masalah
 

@@ -3,7 +3,7 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), ik = window.IK;
 const RM = window.RM = { konten: null, $, esc };
-const URLNYA = (window.CONFIG || {}).GAS_URL || ''; RM.siap = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/.test(URLNYA) || /^http:\/\/localhost/.test(URLNYA) || !!window.RM_TIRUAN;
+const URLNYA = (window.CONFIG || {}).GAS_URL || ''; RM.siap = (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/.test(URLNYA) && !/GANTI|XXXX/.test(URLNYA)) || /^http:\/\/localhost/.test(URLNYA) || !!window.RM_TIRUAN;
 RM.uid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
 /* text/plain supaya tidak ada preflight; keepalive supaya kiriman selesai walau halaman pindah ke WhatsApp */
 RM.kirim = async (action, payload, batas = 40000) => {

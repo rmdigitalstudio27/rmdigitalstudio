@@ -3,7 +3,7 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], ik = window.IK;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), jeda = ms => new Promise(y => setTimeout(y, ms));
-const URL_API = (window.CONFIG || {}).GAS_URL || '', SIAP = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/.test(URL_API) || /^http:\/\/localhost/.test(URL_API) || !!window.RM_TIRUAN;
+const URL_API = (window.CONFIG || {}).GAS_URL || '', SIAP = (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/.test(URL_API) && !/GANTI|XXXX/.test(URL_API)) || /^http:\/\/localhost/.test(URL_API) || !!window.RM_TIRUAN;
 class ApiError extends Error { constructor(c, m, f) { super(m || 'Terjadi kesalahan.'); this.code = c || 'SERVER'; this.fields = f || null; } }
 const TULIS = /^(auth\.(login|sandi|keluarSemua)|.+\.(simpan|ubah|hapus|urut|unggah|jalankan|uji|reset|kunci|model|struktur|impor|segarkan))$/;
 const nunda = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
@@ -20,7 +20,7 @@ const API = {
       else { const c = new AbortController, t = setTimeout(() => c.abort(), o.batas || 60000); try { const r = await fetch(URL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req), signal: c.signal }); const s = await r.text(); try { res = JSON.parse(s); } catch (e) { throw new Error('bukan JSON'); } } finally { clearTimeout(t); } }
     } catch (e) {
       if (baca && coba < 2) { await jeda(600 * (coba + 1)); return this.kirim(req, o, coba + 1); }     // tulis tidak pernah diulang saat jaringan putus
-      throw new ApiError('JARINGAN', e.message === 'bukan JSON' ? 'Server membalas tidak valid. Periksa URL /exec dan akses "Siapa saja".' : baca ? 'Tidak bisa terhubung ke server. Periksa koneksi internet.' : 'Koneksi terputus. Periksa dulu apakah datanya sudah tersimpan sebelum mengulang.');
+      throw new ApiError('JARINGAN', e.message === 'bukan JSON' ? 'Server membalas tidak valid. Periksa URL /exec dan akses "Siapa saja".' : req.action === 'auth.login' ? 'Belum bisa terhubung ke server. Periksa internet, alamat /exec di js/config.js, dan akses deployment "Siapa saja".' : baca ? 'Tidak bisa terhubung ke server. Periksa koneksi internet.' : 'Koneksi terputus. Periksa dulu apakah datanya sudah tersimpan sebelum mengulang.');
     }
     if (!res.ok && res.error && res.error.code === 'SERVER_BUSY' && coba < 3) { await jeda(700 * (coba + 1)); return this.kirim(req, o, coba + 1); }
     return res;
@@ -84,9 +84,11 @@ function dialog({ judul, isi, kaki = '', lebar = '' }) {
 const tanya = (html, { judul = 'Yakin?', ok = 'Ya', bahaya = false } = {}) => new Promise(y => { const p = dialog({ judul, isi: `<div class="teks-tanya">${html}</div>`, kaki: `<button type="button" class="btn" data-tutup>Batal</button><button type="button" class="btn ${bahaya ? 'merah' : 'utama'}" data-ya>${esc(ok)}</button>`, lebar: 'kecil' }); let h = false; $('[data-ya]', p.el).onclick = () => { h = true; p.tutup(); }; p.el.addEventListener('close', () => y(h)); });
 async function sibuk(btn, fn) { if (btn.disabled) return; const h = btn.innerHTML, l = btn.offsetWidth; btn.disabled = true; btn.style.minWidth = l + 'px'; btn.innerHTML = '<i class="putar" aria-hidden="true"></i>' + esc(btn.dataset.tunggu || 'Menyimpan'); try { return await fn(); } catch (e) { galat(e); throw e; } finally { btn.disabled = false; btn.innerHTML = h; btn.style.minWidth = ''; } }
 /* isian berlabel dengan tempat pesan salah */
+/* hitungan huruf: teks tempelan yang kepanjangan dipotong peramban tanpa pesan, jadi diberi tahu di sini */
+document.addEventListener('input', e => { const t = e.target, s = t.tagName === 'TEXTAREA' && t.maxLength > 0 && t.nextElementSibling; if (!s || !s.matches('.sisa-h')) return; const p = t.value.length >= t.maxLength; s.textContent = `${t.value.length} dari ${t.maxLength} huruf` + (p ? '. Lebihnya tidak ikut, ringkas dulu' : ''); s.classList.toggle('penuh', p); });
 function ruas(n, label, o = {}) {
   const id = 'r-' + n, v = o.v == null ? '' : o.v, at = `id="${id}" name="${n}" ${o.maks ? `maxlength="${o.maks}"` : ''} aria-describedby="s-${n}"`; let i;
-  if (o.t === 'area') i = `<textarea ${at} rows="${o.baris || 3}" placeholder="${esc(o.contoh || '')}">${esc(v)}</textarea>`;
+  if (o.t === 'area') i = `<textarea ${at} rows="${o.baris || 3}" placeholder="${esc(o.contoh || '')}">${esc(v)}</textarea>${o.maks ? `<small class="sisa-h">${v.length} dari ${o.maks} huruf</small>` : ''}`;
   else if (o.t === 'pilih') i = `<select ${at}>${o.opsi.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
   else if (o.t === 'saklar') return `<div class="ruas saklar-r" data-r="${n}"><div><label for="${id}">${esc(label)}</label>${o.ket ? `<small>${o.ket}</small>` : ''}</div><label class="saklar"><input type="checkbox" ${at} ${v === 'ya' || v === true ? 'checked' : ''}><span></span></label><p class="salah" id="s-${n}" hidden></p></div>`;
   else if (o.t === 'daftar') i = `<div class="keping" data-daftar="${n}"><div class="keping-isi"></div><div class="keping-baru"><input id="${id}" maxlength="${o.maks || 40}" placeholder="${esc(o.contoh || 'Ketik lalu Enter')}"><button type="button" class="btn">${ik('plus')}Tambah</button></div><input type="hidden" name="${n}" value="${esc(Array.isArray(v) ? v.join('|') : v)}"></div>`;
