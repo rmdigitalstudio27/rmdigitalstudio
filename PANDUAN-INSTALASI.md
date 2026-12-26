@@ -66,7 +66,9 @@ Asisten AI opsional: **Pengaturan, Asisten AI**, isi satu kunci API, tekan **Uji
 
 ## Memperbarui aplikasi
 
-Tempel berkas `.gs` yang baru, buat versi deployment baru, lalu buka **Pengaturan, Data, Periksa struktur**. Sheet dan kolom yang kurang ditambahkan. Data lama tidak dihapus.
+**Situs (ZIP baru).** Simpan dulu `js/config.js` dan `konten.json` milikmu bila sudah terisi. Hapus isi folder situs yang lama, kecuali folder `.git` dan `img/p`, lalu salin isi ZIP baru ke sana dan kembalikan dua berkas tadi. Setelah itu jalankan `git add .`, `git commit -m "perbarui tampilan"`, `git push`. Bila push ditolak, jalankan `git pull --rebase origin main` lalu `git push` lagi. Tekan **Ctrl+Shift+R** untuk melihat tampilan baru.
+
+**Backend.** Tempel berkas `.gs` yang baru, buat versi deployment baru, lalu buka **Pengaturan, Data, Periksa struktur**. Sheet dan kolom yang kurang ditambahkan. Data lama tidak dihapus.
 
 ## Batas yang perlu diketahui
 
