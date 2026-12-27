@@ -124,24 +124,56 @@ function isi(k) {
   $('#faq').hidden = !k.faq.length; $$('a[href="#faq"]').forEach(x => x.hidden = !k.faq.length); $('#isiFaq').innerHTML = k.faq.map((x, i) => `<details ${i ? '' : 'open'}><summary>${esc(x.tanya)}${ik('chevron-down')}</summary><p>${esc(x.jawab)}</p></details>`).join('');
   Kanal.isi(a);
   rute(); const mau = new URLSearchParams(location.search).get('mau'), x = P.find(d => d.id === mau); if (x) { history.replaceState(null, '', location.pathname + '#portfolio'); RM.minta({ kategori: x.kat, fitur: x.f }); }
-  RM.titipan(); if (a.obrolan && RM.siap) muat('js/chat.js?v=86dc251e');
+  RM.titipan(); if (a.obrolan && RM.siap) muat('js/chat.js?v=80ca5c82');
 }
 const muat = u => new Promise((y, n) => { const s = document.createElement('script'); s.src = u; s.onload = y; s.onerror = n; document.body.append(s); });
 
 /* pustaka 3D dimuat sekali, dipakai layar pertama dan panggung Layanan */
-let tiga; window.RMTiga = u => tiga = tiga || muat(u || 'js/tiga.js?v=86dc251e').then(() => { if (!window.Panggung3D) throw 0; });
+let tiga; window.RMTiga = u => tiga = tiga || muat(u || 'js/tiga.js?v=80ca5c82').then(() => { if (!window.Panggung3D) throw 0; });
 document.addEventListener('panggung:pilih', e => { e.preventDefault(); RM.minta({ kategori: e.detail.grup, fiturs: e.detail.fitur }); });
 document.addEventListener('panggung:contoh', e => { e.preventDefault(); const b = $$('#saring button').find(x => x.textContent === e.detail.grup); if (b) b.click(); $('#portfolio').scrollIntoView({ behavior: tenang.matches ? 'auto' : 'smooth' }); });
 
 /* ---------- jalur enam langkah: garis menyambung gambar, terisi saat digulir ---------- */
 function rute() {
-  const w = $('.rute'), sv = $('#rute'), li = $$('.rute li'); if (!w.offsetWidth) return; const r0 = w.getBoundingClientRect(), t = li.map(l => { const r = $('img', l).getBoundingClientRect(); return [r.left - r0.left + r.width / 2, r.top - r0.top + r.height * .56, r.width]; });
+  const w = $('.rute'), sv = $('#rute'), li = $$('.rute li'); if (!w.offsetWidth || $('#alur').classList.contains('tiga')) return; const r0 = w.getBoundingClientRect(), t = li.map(l => { const r = $('img', l).getBoundingClientRect(); return [r.left - r0.left + r.width / 2, r.top - r0.top + r.height * .56, r.width]; });
   sv.setAttribute('viewBox', `0 0 ${w.offsetWidth} ${w.offsetHeight}`); let d = `M${t[0][0]} ${t[0][1]}`;
   for (let i = 1; i < t.length; i++) { const a = t[i - 1], b = t[i], g = (i % 2 ? -1 : 1) * 46; if (Math.abs(a[1] - b[1]) < 90) d += `C${a[0] + (b[0] - a[0]) * .35} ${a[1] + g} ${a[0] + (b[0] - a[0]) * .65} ${b[1] - g} ${b[0]} ${b[1]}`; else if (Math.abs(a[0] - b[0]) < 60) d += `C${a[0] + 70} ${a[1] + (b[1] - a[1]) * .35} ${b[0] - 70} ${a[1] + (b[1] - a[1]) * .65} ${b[0]} ${b[1]}`; else { const m = b[1] - b[2] * .52; d += `C${a[0] + a[2] * .72} ${a[1] + 40} ${a[0] + a[2] * .5} ${m} ${(a[0] + b[0]) / 2} ${m}S${b[0] - b[2] * .7} ${m + 30} ${b[0]} ${b[1]}`; } }
   $$('path', sv).forEach(p => p.setAttribute('d', d)); isiRute();
 }
 const isiRute = () => { const r = $('.rute').getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .72 - r.top) / (r.height * .82))); $('.maju-rute').style.strokeDashoffset = tenang.matches ? 0 : 1 - p; $$('.rute li').forEach((l, i) => l.classList.toggle('lewat', tenang.matches || p >= i / 6 + .02)); };
 new ResizeObserver(rute).observe($('.rute')); addEventListener('scroll', isiRute, { passive: true });
+
+/* ---------- studio 3D di bagian Alur: kamera terbang dari ruang ke ruang mengikuti guliran. Tanpa 3D, susunan gambar di atas yang tampil ---------- */
+const atasT = () => $('#atas').offsetHeight;
+const Alur = {
+  a: $('#alur'), M: null, tahap: null, P: -1,
+  bisa() { const k = navigator.connection || {}; if (tenang.matches || k.saveData || /2g/.test(k.effectiveType || '') || innerHeight < 480 || (navigator.deviceMemory && navigator.deviceMemory <= 1)) return false; try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (x) { return false; } },
+  mulai() {
+    if (!this.bisa()) return; const a = this.a, li = $$('.rute li', a); this.teks = [$('.kepala', a), ...li]; a.classList.add('tiga');
+    $('#alJalur').innerHTML = li.map((l, i) => `<button type="button" data-ke-ruang="${i}" aria-label="Langkah ${i + 1}, ${$('h3', l).textContent}"><i></i><span>${$('h3', l).textContent}</span></button>`).join(''); this.jl = $$('#alJalur button');
+    $('#alJalur').addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.ke(+b.dataset.keRuang); }); this.ganti(-1); this.gulir(); addEventListener('scroll', () => this.gulir(), { passive: true }); addEventListener('resize', () => { if (!a.classList.contains('tiga')) return; if (innerHeight < 420) return this.datar(); this.gulir(); if (this.M) this.M.ukur(); });
+    document.addEventListener('visibilitychange', () => this.gulir()); $('.al-layar', a).addEventListener('pointermove', e => { if (this.M && e.pointerType === 'mouse') this.M.miring((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2); });
+    new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); this.muat(); } }, { rootMargin: '220% 0px 160% 0px' }).observe(a);
+  },
+  muat() {
+    const k = $('#studio'), hp = innerWidth < 760 || matchMedia('(pointer: coarse)').matches;
+    RMTiga().then(() => { if (!this.a.classList.contains('tiga')) return; this.M = RMAlur({ kanvas: k, ringan: hp, saatTahap: i => this.ganti(i), saatSiap: () => this.a.classList.add('siap'), gagal: () => this.datar() }); k.addEventListener('webglcontextlost', e => { e.preventDefault(); this.datar(); }); this.gulir(); this.M.loncat(); }).catch(() => this.datar());
+  },
+  gulir() {
+    if (!this.a.classList.contains('tiga')) return; const b = this.a.getBoundingClientRect(), P = -1 + 6 * Math.min(1, Math.max(0, (atasT() - b.top) / this.panjang(b))); this.P = P; this.jl.forEach((x, i) => x.style.setProperty('--p', Math.min(1, Math.max(0, P - i + .55))));
+    if (this.M) { this.M.tampil(b.bottom > 0 && b.top < innerHeight && !document.hidden); this.M.ke(P); } else this.ganti(Math.round(P));
+  },
+  ganti(i) { if (i === this.tahap) return; this.tahap = i; this.a.classList.toggle('awal', i < 0); this.teks.forEach((x, k) => x.classList.toggle('kini', k === i + 1)); this.jl.forEach((x, k) => k === i ? x.setAttribute('aria-current', 'step') : x.removeAttribute('aria-current')); },
+  ke(i) { const b = this.a.getBoundingClientRect(), t = this.panjang(b); scrollTo({ top: scrollY + b.top - atasT() + t * (i + 1.02) / 6, behavior: 'smooth' }); },
+  /* jarak gulir dari ruang pertama sampai terakhir; sisa 90px supaya bagian berikutnya tidak menutupi langkah 6 */
+  panjang(b) { return b.height - $('.al-layar').offsetHeight - 90; },
+  /* 3D gagal: kembali ke susunan gambar tanpa membuat halaman meloncat */
+  datar() {
+    const a = this.a, H = document.documentElement; if (!a.classList.contains('tiga')) return; const y = a.getBoundingClientRect().bottom, lewat = y < innerHeight; if (this.M) { this.M.hancur(); this.M = null; }
+    H.style.overflowAnchor = 'none'; a.classList.remove('tiga', 'siap', 'awal'); if (lewat) scrollBy({ top: a.getBoundingClientRect().bottom - y, behavior: 'instant' }); rute(); requestAnimationFrame(() => requestAnimationFrame(() => { H.style.overflowAnchor = ''; }));
+  }
+};
+Alur.mulai(); RM.alur = Alur;
 
 /* gambar produk yang belum sampai di hosting: slidenya dibuang; kalau itu satu-satunya, diganti ilustrasi kategorinya */
 document.addEventListener('error', e => { const t = e.target, l = t.closest && t.closest('.prod .layar'); if (!l || t.closest('.tanpa-gbr')) return; const sl = t.closest('.sl'), kk = t.closest('.kecil-k button'), w = l.querySelector('.geser');
@@ -168,10 +200,10 @@ function tutupNav() { if ($('#nav').classList.contains('buka')) $('#burger').cli
 document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupNav(); });
 
 /* ---------- menu aktif & tombol bawah ---------- */
-const bag = $$('main > section[id]'), seen = new Map; const pn = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target.id, e.isIntersecting)); const id = (bag.find(s => seen.get(s.id)) || bag[0]).id; $$('#nav a').forEach(a => a.setAttribute('aria-current', a.hash === '#' + id)); $('#bawah').classList.toggle('ada', !['beranda', 'layanan', 'kontak'].includes(id)); }, { rootMargin: '-35% 0px -60% 0px' }); bag.forEach(s => pn.observe(s));
+const bag = $$('main > section[id]'), seen = new Map; const pn = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target.id, e.isIntersecting)); const id = (bag.find(s => seen.get(s.id)) || bag[0]).id; $$('#nav a').forEach(a => a.setAttribute('aria-current', a.hash === '#' + id)); $('#bawah').classList.toggle('ada', !['beranda', 'layanan', 'kontak'].includes(id) && !(id === 'alur' && $('#alur').classList.contains('tiga'))); }, { rootMargin: '-35% 0px -60% 0px' }); bag.forEach(s => pn.observe(s));
 
 /* ---------- panggung ---------- */
-const panggung = $('.depan'), kanvas = $('#meja'), langkah = $$('.langkah'), jalur = $$('.jalur button'), atasT = () => $('#atas').offsetHeight;
+const panggung = $('.depan'), kanvas = $('#meja'), langkah = $$('.langkah'), jalur = $$('.jalur button');
 const jepit = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rent = (x, a, b) => jepit((x - a) / (b - a));
 const gulir = () => jepit((atasT() - panggung.getBoundingClientRect().top) / (panggung.offsetHeight - innerHeight + atasT()));
 function teks(p) { const o = [1 - rent(p, .12, .2), rent(p, .24, .32) * (1 - rent(p, .5, .58)), rent(p, .66, .76)]; langkah.forEach((l, i) => { l.style.opacity = o[i]; l.style.visibility = o[i] < .02 ? 'hidden' : 'visible'; }); [rent(p, 0, .22), rent(p, .22, .56), rent(p, .56, .92)].forEach((v, i) => jalur[i].style.setProperty('--p', i ? v : Math.max(v, .06))); }
@@ -181,7 +213,7 @@ const ruang = () => { const l = langkah[0]; return l.offsetTop + l.offsetHeight 
 teks(gulir()); addEventListener('scroll', () => { if (!panggung.classList.contains('siap') && !panggung.classList.contains('tanpa3d')) teks(gulir()); }, { passive: true });
 /* HP yang sangat lemah atau mode hemat data mendapat gambar diam, bukan 3D */
 const lemah = (navigator.deviceMemory && navigator.deviceMemory <= 1) || (navigator.connection && navigator.connection.saveData) || !window.WebGL2RenderingContext;
-function muat3d() { ['meja.bin', 'meja.webp', 'meja-alas.webp'].forEach(f => fetch('img/ruang/' + f + '?v=86dc251e').catch(() => { })); const lg = new Image; lg.src = 'img/tanda.png'; Promise.all([RMTiga(), huruf, lg.decode().catch(() => { })]).then(() => RMBeranda({ panggung, kanvas, teks, gulir, tenang, ruang, logo: lg.naturalWidth ? lg : null, gagal: datar })).catch(datar); }
+function muat3d() { ['meja.bin', 'meja.webp', 'meja-alas.webp'].forEach(f => fetch('img/ruang/' + f + '?v=80ca5c82').catch(() => { })); const lg = new Image; lg.src = 'img/tanda.png'; Promise.all([RMTiga(), huruf, lg.decode().catch(() => { })]).then(() => RMBeranda({ panggung, kanvas, teks, gulir, tenang, ruang, logo: lg.naturalWidth ? lg : null, gagal: datar })).catch(datar); }
 if (lemah) datar(); else { const f = () => (window.requestIdleCallback || (g => setTimeout(g, 120)))(muat3d, { timeout: 1200 }); document.readyState === 'complete' ? f() : addEventListener('load', f); }
 
 const awalKon = () => RM.siapkanGambar(['kon-1', 'kon-2', 'kat-pendidikan', 'kat-bisnis', 'kat-lainnya']); addEventListener('load', () => setTimeout(awalKon, lemah ? 9000 : 4500)); document.addEventListener('pointerover', e => { if (e.target.closest && e.target.closest('[data-minta]')) awalKon(); }, { passive: true });
