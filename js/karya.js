@@ -165,5 +165,5 @@ document.addEventListener('click', e => {
   if (d.ky) return L.pindah(+d.ky); if ('tutupK' in d) return L.tutup(); if ('bagi' in d) return L.bagi(); if ('ft' in d) return m.setAttribute('aria-pressed', m.getAttribute('aria-pressed') !== 'true');
   const x = cari(d.mau), semua = fitur(x); RM.hitung('p', x.id); RM.minta({ kategori: x.kategori, produk: x.nama, produk_id: x.id, fiturs: $$('[data-ft][aria-pressed=true]', L.d).map(b => b.dataset.ft), semua });
 });
-RM.Karya = { isi: p => D.isi(p), saring: k => D.saring(k), buka: (id, c) => L.buka(id, c), D, L, hidup: () => D.pr.length > 0 };
+RM.utuh = utuh; RM.Karya = { gbr, belah, isi: p => D.isi(p), saring: k => D.saring(k), buka: (id, c) => L.buka(id, c), D, L, hidup: () => D.pr.length > 0 };
 })();
