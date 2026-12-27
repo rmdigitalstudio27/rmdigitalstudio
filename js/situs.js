@@ -48,16 +48,7 @@ function gambarPorto() {
     huruf.then(() => $$('.balik', rak).forEach((b, i) => { const c = RMK.kertas(P[i], 440); c.className = 'muka'; b.prepend(c); }));
   }
 }
-/* ---------- logo klien di layar pertama: berjalan sendiri kalau tidak muat, berhenti saat disentuh ---------- */
 const inisial = n => n.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(x => !/^(bu|ibu|pak|bapak|kak|mas|mbak)$/i.test(x)).slice(0, 2).map(x => x[0] || '').join('').toUpperCase() || 'RM';
-const Klien = {
-  isi(d) {
-    const w = $('#percaya'), u = $('#isiKlien'); w.hidden = !d.length; if (!d.length) return;
-    const satu = (x, ganda) => { const t = `${x.logo ? `<img src="${esc(x.logo)}" alt="" decoding="async">` : `<i>${esc(inisial(x.nama))}</i>`}<span>${esc(x.nama)}</span>`; return `<li ${ganda ? 'aria-hidden="true"' : ''}>${x.tautan ? `<a href="${esc(x.tautan)}" target="_blank" rel="noopener" ${ganda ? 'tabindex="-1"' : ''}>${t}</a>` : `<span class="kl">${t}</span>`}</li>`; };
-    this.ukur = () => { u.classList.remove('jalan'); u.innerHTML = d.map(x => satu(x)).join(''); const l = u.scrollWidth, muat = u.parentNode.clientWidth; if (l > muat + 2 && !tenang.matches) { u.innerHTML += d.map(x => satu(x, true)).join(''); u.style.setProperty('--lj', -l + 'px'); u.style.setProperty('--dj', Math.round(l / 34) + 's'); u.classList.add('jalan'); } };
-    this.ukur(); $$('img', u).forEach(i => i.addEventListener('load', () => { clearTimeout(this.j); this.j = setTimeout(this.ukur, 120); }, { once: true })); let lb = innerWidth; addEventListener('resize', () => { if (innerWidth !== lb) { lb = innerWidth; this.ukur(); } }); dispatchEvent(new Event('resize'));
-  }
-};
 
 /* ---------- testimoni: setumpuk kartu yang bisa dilempar ke samping ---------- */
 const Testi = {
@@ -88,7 +79,7 @@ const Testi = {
     el.addEventListener('pointerup', lepas); el.addEventListener('pointercancel', lepas);
   }
 };
-document.addEventListener('error', e => { const t = e.target; if (!t.closest) return; if (t.dataset.inisial) t.outerHTML = `<i>${esc(t.dataset.inisial)}</i>`; else if (t.closest('#isiKlien')) t.remove(); else if (t.closest('.pakai')) t.remove(); }, true);
+document.addEventListener('error', e => { const t = e.target; if (!t.closest) return; if (t.dataset.inisial) t.outerHTML = `<i>${esc(t.dataset.inisial)}</i>`; else if (t.closest('.pakai')) t.remove(); }, true);
 
 /* ---------- kontak: kartu, status buka dihitung dari jam yang ditulis di panel (WIB) ---------- */
 const Kanal = {
@@ -101,22 +92,23 @@ const Kanal = {
     let lagi = ''; if (!buka) { if (b.includes(hr) && m < j[0]) lagi = `Buka hari ini jam ${pk(j[0])}`; else for (let i = 1; i < 8; i++) if (b.includes((hr + i) % 7)) { const n = h[(hr + i) % 7]; lagi = `Buka ${i === 1 ? 'besok' : n[0].toUpperCase() + n.slice(1)} jam ${pk(j[0])}`; break; } }
     return { b, hr, buka, teks: `${pk(j[0])} sampai ${pk(j[1])} WIB`, ket: buka ? `Sedang buka sampai ${pk(j[1])}` : lagi };
   },
+  /* satu tombol terbuka dan memperlihatkan nama akunnya, sisanya ikon. Bergantian sendiri sampai disentuh */
+  dok() {
+    const u = $('#kanal'), L = [...u.children]; if (!L.length) return; let kini = -1; const buka = i => { if (i !== kini) { kini = i; L.forEach((x, k) => x.classList.toggle('buka', k === i)); } }; buka(0); if (this.hidup) { this.hidup.buka = buka; this.hidup.L = L; return; }
+    const H = this.hidup = { buka, L, tahan: 0, tampak: false }, pilih = e => { const x = e.target.closest('#kanal>li'); if (x) { H.tahan = Date.now() + 6000; H.buka(H.L.indexOf(x)); } };
+    u.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') pilih(e); }); u.addEventListener('pointerdown', pilih); u.addEventListener('focusin', pilih);
+    new IntersectionObserver(e => { H.tampak = e[e.length - 1].isIntersecting; }, { threshold: .8 }).observe(u);
+    setInterval(() => { if (H.tampak && !document.hidden && !tenang.matches && Date.now() > H.tahan && !u.matches(':hover')) H.buka((H.L.findIndex(x => x.classList.contains('buka')) + 1) % H.L.length); }, 3200);
+  },
   isi(a) {
     const wa = a.wa ? '0' + a.wa.slice(2).replace(/^(\d{3})(\d{4})(\d+)$/, '$1-$2-$3') : '', nama = u => { const m = (u || '').match(/@[\w.-]+/) || (u || '').match(/\.com\/([\w.-]+)/); return m ? (m[1] ? '@' + m[1] : m[0]) : ''; }, luar = 'target="_blank" rel="noopener"';
     const S = [['tiktok', 'TikTok', 'video'], ['instagram', 'Instagram', 'camera'], ['facebook', 'Facebook', 'users'], ['youtube', 'YouTube', 'circle-play']].filter(x => a[x[0]]).map(x => ({ u: a[x[0]], n: x[1], i: x[2], v: nama(a[x[0]]) || 'Buka akun' })); /*ikon:video camera users circle-play arrow-up-right copy check star*/
-    const kartu = (kls, u, i, l, v, k, x = '') => `<li class="kn-k ${kls}">${u ? `<a href="${esc(u)}" ${/^mailto/.test(u) ? '' : luar}>` : '<div>'}<span class="kn-i">${ik(i)}</span><span class="kn-t"><small>${l}</small><b>${esc(v).replace(/(\S)@/, '$1<wbr>@')}</b><em>${k}</em></span>${u ? `<span class="kn-p">${ik('arrow-up-right')}</span></a>` : '</div>'}${x}</li>`;
-    const j = a.jam && this.jam(a.jam), hr = 'MSSRKJS';
-    $('#kanal').innerHTML = [
-      wa && kartu('navy', `https://wa.me/${a.wa}?text=${encodeURIComponent(RM.sapaan)}`, 'message-circle', 'WhatsApp', wa, 'Ketuk untuk langsung chat'),
-      a.email && kartu('putih', 'mailto:' + a.email, 'mail', 'Email', a.email, 'Ketuk untuk menulis email', `<button type="button" class="salin" data-salin="${esc(a.email)}" aria-label="Salin alamat email">${ik('copy')}</button>`),
-      ...S.map(x => kartu('biru', x.u, x.i, x.n, x.v, 'Ketuk untuk membuka akunnya')),
-      a.jam && (j ? `<li class="kn-k putih jam"><div><span class="kn-i">${ik('clock')}</span><span class="kn-t"><small>Jam balas</small><b>${j.teks}</b><em class="${j.buka ? 'buka' : ''}"><i></i>${j.ket}</em></span></div><ol aria-label="${esc(a.jam)}">${[1, 2, 3, 4, 5, 6, 0].map(d => `<li class="${j.b.includes(d) ? 'ada' : ''} ${d === j.hr ? 'kini' : ''}" aria-hidden="true">${hr[d]}</li>`).join('')}</ol></li>` : kartu('putih', '', 'clock', 'Jam balas', a.jam, ''))
-    ].filter(Boolean).join('');
-    $('#kanal').dataset.n = $('#kanal').children.length; $('#sosmed').innerHTML = [wa && { u: `https://wa.me/${a.wa}`, n: 'WhatsApp', i: 'message-circle' }, a.email && { u: 'mailto:' + a.email, n: 'Email', i: 'mail' }, ...S].filter(Boolean).map(x => `<li><a href="${esc(x.u)}" ${/^mailto/.test(x.u) ? '' : luar} aria-label="${x.n}" title="${x.n}">${ik(x.i)}</a></li>`).join('');
+    const j = a.jam && this.jam(a.jam), K = [wa && { u: `https://wa.me/${a.wa}?text=${encodeURIComponent(RM.sapaan)}`, i: 'message-circle', n: 'WhatsApp', v: wa }, a.email && { u: 'mailto:' + a.email, i: 'mail', n: 'Email', v: a.email, salin: 1 }, ...S].filter(Boolean);
+    $('#kanal').innerHTML = K.map(x => `<li><a href="${esc(x.u)}" ${/^mailto/.test(x.u) ? '' : luar} aria-label="${x.n} ${esc(x.v)}"><span class="dk-i">${ik(x.i)}</span><span class="dk-t"><span><small>${x.n}</small><b>${esc(x.v)}</b></span>${x.salin ? '' : ik('arrow-up-right')}</span></a>${x.salin ? `<button type="button" class="salin" data-salin="${esc(x.v)}" aria-label="Salin alamat email">${ik('copy')}</button>` : ''}</li>`).join('');
+    $('#jamBalas').hidden = !a.jam; if (a.jam) $('#jamBalas').innerHTML = j ? `<b class="${j.buka ? 'buka' : ''}"><i></i>${j.ket}</b><span>${esc(a.jam)}</span>` : `<span>${esc(a.jam)}</span>`; this.dok();
+    $('#sosmed').innerHTML = [wa && { u: `https://wa.me/${a.wa}`, n: 'WhatsApp', i: 'message-circle' }, a.email && { u: 'mailto:' + a.email, n: 'Email', i: 'mail' }, ...S].filter(Boolean).map(x => `<li><a href="${esc(x.u)}" ${/^mailto/.test(x.u) ? '' : luar} aria-label="${x.n}" title="${x.n}">${ik(x.i)}</a></li>`).join('');
   }
 };
-/* kartu kontak sedikit miring mengikuti kursor */
-if (matchMedia('(hover:hover) and (pointer:fine)').matches && !tenang.matches) { const n = $('#kanal'); n.addEventListener('pointermove', e => { const k = e.target.closest('.kn-k'); if (!k) return; const r = k.getBoundingClientRect(); k.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); k.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3)); }); n.addEventListener('pointerout', e => { const k = e.target.closest('.kn-k'); if (k && !k.contains(e.relatedTarget)) { k.style.removeProperty('--mx'); k.style.removeProperty('--my'); } }); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-salin],[data-testi],[data-orang]'); if (!b) return; if (b.dataset.testi) return Testi.maju(+b.dataset.testi); if (b.dataset.orang) return Testi.pilih(+b.dataset.orang); navigator.clipboard.writeText(b.dataset.salin).then(() => { b.innerHTML = ik('check'); RM.kabar('Alamat email disalin.'); setTimeout(() => b.innerHTML = ik('copy'), 1800); }, () => RM.kabar(b.dataset.salin)); });
 
 const huruf = Promise.race([Promise.all(['700 30px Lexend', '500 20px Lexend', '500 20px Figtree', '400 30px Kalam'].map(f => document.fonts.load(f))).catch(() => { }), new Promise(y => setTimeout(y, 2500))]);
@@ -128,16 +120,16 @@ function isi(k) {
   const pk = $('#isiPaket'); pk.dataset.n = k.paket.length; $('#paket').hidden = !k.paket.length; $$('a[href="#paket"]').forEach(x => x.hidden = !k.paket.length);
   const ut = k.paket.filter(x => x.utama), urut = k.paket.length === 3 && ut.length === 1 && !k.paket[1].utama ? [k.paket.filter(x => !x.utama)[0], ut[0], k.paket.filter(x => !x.utama)[1]] : k.paket;
   const GP = ['siap', 'dasar', 'lengkap']; pk.innerHTML = urut.map((p, i) => `<article class="pak ${p.utama ? 'utama' : ''}"><div class="pak-g"><img src="img/3d/paket-${GP[urut.length === 3 ? i : i % 3]}.webp" alt="" width="640" height="480" loading="lazy" decoding="async"></div><h3>${esc(p.nama)}</h3><p>${esc(p.cocok)}</p><ul>${p.isi.map(x => `<li>${ik('check')}<span>${esc(x)}</span></li>`).join('')}</ul><button type="button" class="tombol ${p.utama ? '' : 'gelap'}" data-minta data-paket="${esc(p.nama)}">Konsultasi paket ini</button></article>`).join('');
-  Klien.isi(k.klien || []); Testi.isi(k.testimoni || []);
+  RM.Klien.isi(k.klien || [], a.klien_judul); Testi.isi(k.testimoni || []);
   $('#faq').hidden = !k.faq.length; $$('a[href="#faq"]').forEach(x => x.hidden = !k.faq.length); $('#isiFaq').innerHTML = k.faq.map((x, i) => `<details ${i ? '' : 'open'}><summary>${esc(x.tanya)}${ik('chevron-down')}</summary><p>${esc(x.jawab)}</p></details>`).join('');
   Kanal.isi(a);
   rute(); const mau = new URLSearchParams(location.search).get('mau'), x = P.find(d => d.id === mau); if (x) { history.replaceState(null, '', location.pathname + '#portfolio'); RM.minta({ kategori: x.kat, fitur: x.f }); }
-  RM.titipan(); if (a.obrolan && RM.siap) muat('js/chat.js?v=c8eee65f');
+  RM.titipan(); if (a.obrolan && RM.siap) muat('js/chat.js?v=86dc251e');
 }
 const muat = u => new Promise((y, n) => { const s = document.createElement('script'); s.src = u; s.onload = y; s.onerror = n; document.body.append(s); });
 
 /* pustaka 3D dimuat sekali, dipakai layar pertama dan panggung Layanan */
-let tiga; window.RMTiga = u => tiga = tiga || muat(u || 'js/tiga.js?v=c8eee65f').then(() => { if (!window.Panggung3D) throw 0; });
+let tiga; window.RMTiga = u => tiga = tiga || muat(u || 'js/tiga.js?v=86dc251e').then(() => { if (!window.Panggung3D) throw 0; });
 document.addEventListener('panggung:pilih', e => { e.preventDefault(); RM.minta({ kategori: e.detail.grup, fiturs: e.detail.fitur }); });
 document.addEventListener('panggung:contoh', e => { e.preventDefault(); const b = $$('#saring button').find(x => x.textContent === e.detail.grup); if (b) b.click(); $('#portfolio').scrollIntoView({ behavior: tenang.matches ? 'auto' : 'smooth' }); });
 
@@ -189,7 +181,7 @@ const ruang = () => { const l = langkah[0]; return l.offsetTop + l.offsetHeight 
 teks(gulir()); addEventListener('scroll', () => { if (!panggung.classList.contains('siap') && !panggung.classList.contains('tanpa3d')) teks(gulir()); }, { passive: true });
 /* HP yang sangat lemah atau mode hemat data mendapat gambar diam, bukan 3D */
 const lemah = (navigator.deviceMemory && navigator.deviceMemory <= 1) || (navigator.connection && navigator.connection.saveData) || !window.WebGL2RenderingContext;
-function muat3d() { ['meja.bin', 'meja.webp', 'meja-alas.webp'].forEach(f => fetch('img/ruang/' + f + '?v=c8eee65f').catch(() => { })); const lg = new Image; lg.src = 'img/tanda.png'; Promise.all([RMTiga(), huruf, lg.decode().catch(() => { })]).then(() => RMBeranda({ panggung, kanvas, teks, gulir, tenang, ruang, logo: lg.naturalWidth ? lg : null, gagal: datar })).catch(datar); }
+function muat3d() { ['meja.bin', 'meja.webp', 'meja-alas.webp'].forEach(f => fetch('img/ruang/' + f + '?v=86dc251e').catch(() => { })); const lg = new Image; lg.src = 'img/tanda.png'; Promise.all([RMTiga(), huruf, lg.decode().catch(() => { })]).then(() => RMBeranda({ panggung, kanvas, teks, gulir, tenang, ruang, logo: lg.naturalWidth ? lg : null, gagal: datar })).catch(datar); }
 if (lemah) datar(); else { const f = () => (window.requestIdleCallback || (g => setTimeout(g, 120)))(muat3d, { timeout: 1200 }); document.readyState === 'complete' ? f() : addEventListener('load', f); }
 
 const awalKon = () => RM.siapkanGambar(['kon-1', 'kon-2', 'kat-pendidikan', 'kat-bisnis', 'kat-lainnya']); addEventListener('load', () => setTimeout(awalKon, lemah ? 9000 : 4500)); document.addEventListener('pointerover', e => { if (e.target.closest && e.target.closest('[data-minta]')) awalKon(); }, { passive: true });

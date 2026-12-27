@@ -11,7 +11,8 @@
 <link rel="icon" href="img/ikon.png"><link rel="apple-touch-icon" href="img/ikon.png">
 <link rel="preload" href="fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/situs.css?v=c8eee65f"><link rel="stylesheet" href="css/panggung.css?v=c8eee65f"><link rel="stylesheet" href="css/isi.css?v=c8eee65f">
+<link rel="preload" href="konten.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="css/situs.css?v=86dc251e"><link rel="stylesheet" href="css/panggung.css?v=86dc251e"><link rel="stylesheet" href="css/isi.css?v=86dc251e">
 </head>
 <body>
 <a class="lompat" href="#layanan">Langsung ke isi</a>
@@ -25,12 +26,11 @@
 </div></header>
 
 <main>
-<section class="depan" id="beranda" aria-label="Beranda"><div class="pin">
+<section class="depan" id="beranda" aria-label="Beranda"><div class="pin"><div class="adegan">
   <picture><source media="(min-width:900px)" srcset="img/3d/ruang-lebar.webp" width="1440" height="742"><img class="poster" src="img/3d/ruang-hp.webp" width="780" height="1552" alt="Meja kerja biru penuh kertas absen, kartu SPP, dan nota di depan laptop yang layarnya masih kosong" fetchpriority="high"></picture>
   <canvas id="meja" aria-hidden="true"></canvas><div class="tabir" aria-hidden="true"></div>
   <div class="lapis">
     <div class="langkah"><div class="isi"><div>
-      <div class="percaya" id="percaya" hidden><b>Dipercaya oleh</b><div class="pita-l" tabindex="0" role="region" aria-label="Daftar klien"><ul id="isiKlien"></ul></div></div>
       <h1 id="judul">Kerjaan di kertas, kami jadikan web</h1>
       <p id="deskripsi">Absen, SPP, nota, stok. Untuk sekolah, bimbel, dan usaha yang ingin datanya rapi di satu tempat.</p>
       <div class="aksi"><button type="button" class="tombol" data-minta>Konsultasi Sekarang</button><a class="tombol garis" href="#portfolio">Lihat Portfolio</a></div>
@@ -46,9 +46,9 @@
     </div></div></div>
     <div class="jalur"><div class="isi"><div><button type="button" data-ke="0"><i></i>Kertas</button><button type="button" data-ke=".43"><i></i>Rapi</button><button type="button" data-ke="1"><i></i>Web</button></div></div></div>
   </div>
-</div></section>
+</div><div class="percaya" id="percaya" hidden><div class="isi"><h2 id="judulKlien">Dipercaya oleh</h2><div class="pita-w"><i id="cahayaKlien" aria-hidden="true"></i><div class="pita-l" id="pitaL"><ul id="isiKlien" aria-labelledby="judulKlien"></ul></div></div></div></div></div></section>
 
-<section class="panggung" id="layanan" data-fase="0" data-mesin="js/tiga.js?v=c8eee65f" data-gambar="img/3d/" aria-label="Layanan">
+<section class="panggung" id="layanan" data-fase="0" data-mesin="js/tiga.js?v=86dc251e" data-gambar="img/3d/" aria-label="Layanan">
   <div class="pg-layar">
     <div class="pg-latar" aria-hidden="true"><div class="pg-sapuan"></div><div class="pg-pola"></div></div>
     <div class="pg-nama" aria-hidden="true"></div>
@@ -104,7 +104,7 @@
 <section class="kontak" id="kontak"><img class="kota" src="img/3d/kota.webp" alt="" width="1920" height="860" loading="lazy" decoding="async"><div class="isi">
   <h2>Ada pekerjaan yang masih di kertas?</h2><p>Ceritakan dulu. Tidak harus langsung jadi pesan.</p>
   <div class="aksi"><button type="button" class="tombol" data-minta>Konsultasi Sekarang</button><button type="button" class="tombol navy" data-wa><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>Chat WhatsApp</button></div>
-  <ul class="kanal" id="kanal"></ul>
+  <ul class="dok" id="kanal"></ul><p class="jam-b" id="jamBalas" hidden></p>
 </div></section>
 </main>
 
@@ -121,12 +121,13 @@
 <div class="kabar" id="kabar" role="status" aria-live="polite" hidden></div>
 <noscript><p class="tanpa-js">Aktifkan JavaScript untuk mengisi form request.</p></noscript>
 
-<script src="js/config.js?v=c8eee65f" defer></script>
-<script src="js/ikon.js?v=c8eee65f" defer></script>
-<script src="js/kertas.js?v=c8eee65f" defer></script>
-<script src="js/request.js?v=c8eee65f" defer></script>
-<script src="js/isi-panggung.js?v=c8eee65f" defer></script>
-<script src="js/situs.js?v=c8eee65f" defer></script>
-<script src="js/panggung.js?v=c8eee65f" defer></script>
+<script src="js/config.js?v=86dc251e" defer></script>
+<script src="js/ikon.js?v=86dc251e" defer></script>
+<script src="js/kertas.js?v=86dc251e" defer></script>
+<script src="js/request.js?v=86dc251e" defer></script>
+<script src="js/isi-panggung.js?v=86dc251e" defer></script>
+<script src="js/klien.js?v=86dc251e" defer></script>
+<script src="js/situs.js?v=86dc251e" defer></script>
+<script src="js/panggung.js?v=86dc251e" defer></script>
 </body>
 </html>
