@@ -97,7 +97,7 @@ function ruas(n, label, o = {}) {
 }
 function hidupkanDaftar(akar) {
   $$('[data-daftar]', akar).forEach(w => { const h = $('[type=hidden]', w), i = $('.keping-baru input', w), g = () => { const a = h.value.split('|').filter(Boolean); $('.keping-isi', w).innerHTML = a.map((x, n) => `<span class="keping-1">${esc(x)}<button type="button" data-buang="${n}" aria-label="Hapus ${esc(x)}">${ik('x')}</button></span>`).join('') || '<em>Belum ada isi</em>'; };
-    const tambah = () => { const v = i.value.trim().replace(/\|/g, ' '); if (!v) return; const a = h.value.split('|').filter(Boolean); if (!a.some(x => x.toLowerCase() === v.toLowerCase())) a.push(v); h.value = a.join('|'); i.value = ''; g(); h.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); };
+    const tambah = () => { const v = i.value.trim().replace(/^[-*•]?\s*\[[ xX]?\]\s*/, '').replace(/\|/g, ' '); if (!v) return; const a = h.value.split('|').filter(Boolean); if (!a.some(x => x.toLowerCase() === v.toLowerCase())) a.push(v); h.value = a.join('|'); i.value = ''; g(); h.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); };
     i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tambah(); } }); i.addEventListener('change', tambah); $('.keping-baru button', w).onclick = tambah;
     w.addEventListener('click', e => { const b = e.target.closest('[data-buang]'); if (!b) return; const a = h.value.split('|').filter(Boolean); a.splice(+b.dataset.buang, 1); h.value = a.join('|'); g(); h.dispatchEvent(new Event('input', { bubbles: true })); }); g(); });
 }

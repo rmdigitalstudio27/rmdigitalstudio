@@ -12,7 +12,7 @@
   function gl() { try { var g = D.createElement('canvas').getContext('webgl2'); if (!g) return false; var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (x) { return false; } }
   function hp() { return innerWidth < 760 || matchMedia('(pointer: coarse)').matches; }
   function slug(k) { return k.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  function foto3d(n) { var j = GAMBAR + n + '.webp'; return (W.__ASET && W.__ASET[j]) || j + '?v=80ca5c82'; }   // __ASET = peta gambar tertanam milik skill appweb-demo-mandiri
+  function foto3d(n) { var j = GAMBAR + n + '.webp'; return (W.__ASET && W.__ASET[j]) || j + '?v=8dd0170c'; }   // __ASET = peta gambar tertanam milik skill appweb-demo-mandiri
 
   /* ---------- isi dari app ---------- */
   function isi(d) {

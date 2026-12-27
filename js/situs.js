@@ -11,42 +11,16 @@ const setor = () => { if (!adaH || !RM.siap) return; const b = JSON.stringify({ 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') setor(); });
 
 /* ---------- menggambar isi ---------- */
-const LATAR = { Pendidikan: '#CFE4FF', Bisnis: '#001A5C', Lainnya: '#A9E4FF' };
 /*ikon:external-link arrow-right chevron-left chevron-right*/
 const P = window.RMK.P, app = d => `<div class="jdl">${d.jadi}</div><div class="dlm"><b>${d.angka}</b><span class="sat">${d.sat}</span><span class="btg">${d.g.map(x => `<i style="--h:${x}%"></i>`).join('')}</span>${d.b.map(r => `<span class="brs"><span>${r[0]}</span><span>${r[1]}</span></span>`).join('')}</div>`;
-/* ---------- slide gambar produk: geser jari, panah, titik, dan tampilan besar ---------- */
-const Geser = {
-  gbr: x => (x.galeri && x.galeri.length ? x.galeri : [x.gambar]).slice(0, 10),
-  isi(x, besar) {
-    const a = this.gbr(x), n = a.length;
-    return `<div class="geser${n > 1 ? '' : ' tunggal'}" data-geser="${x.id}"><div class="deret-s" ${n > 1 ? 'tabindex="0"' : ''} role="group" aria-label="Tampilan ${esc(x.nama)}, ${n} gambar">${a.map((u, i) => besar ? `<div class="sl"><img src="${esc(u)}" alt="Tampilan ${esc(x.nama)}, gambar ${i + 1}" decoding="async"></div>` : `<button type="button" class="sl" data-besar="${i}" ${i ? 'tabindex="-1"' : ''} aria-label="Perbesar gambar ${i + 1} dari ${n}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async" width="1280" height="720"></button>`).join('')}</div>${n > 1 ? `<button type="button" class="pnh kr" data-arah="-1" aria-label="Gambar sebelumnya" disabled>${ik('chevron-left')}</button><button type="button" class="pnh kn" data-arah="1" aria-label="Gambar berikutnya">${ik('chevron-right')}</button><span class="ke" aria-live="polite">1 / ${n}</span>` : ''}</div>${n > 1 && !besar ? `<div class="kecil-k" aria-hidden="true">${a.map((u, i) => `<button type="button" tabindex="-1" data-ke-g="${i}" class="${i ? '' : 'kini'}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async" width="160" height="90"></button>`).join('')}</div>` : ''}`;
-  },
-  ke(w, i, halus = true) { const j = $('.deret-s', w), n = j.children.length; i = Math.max(0, Math.min(n - 1, i)); j.scrollTo({ left: i * j.clientWidth, behavior: halus && !tenang.matches ? 'smooth' : 'auto' }); },
-  kini: w => { const j = $('.deret-s', w); return Math.round(j.scrollLeft / (j.clientWidth || 1)); },
-  tandai(w) { const n = $('.deret-s', w).children.length; if (n < 2) return; const i = this.kini(w); if (w.dataset.i === String(i)) return; w.dataset.i = i; $('.ke', w).textContent = `${i + 1} / ${n}`; $('.kr', w).disabled = !i; $('.kn', w).disabled = i === n - 1; const k = w.nextElementSibling; if (k && k.matches('.kecil-k')) $$('button', k).forEach((b, q) => { b.classList.toggle('kini', q === i); if (q === i) k.scrollTo({ left: b.offsetLeft - k.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); }); },
-  buka(id, i) {
-    const x = RM.konten.produk.find(p => p.id === id); if (!x) return; let d = $('#besar'); if (!d) { d = document.createElement('dialog'); d.id = 'besar'; d.className = 'besar'; document.body.append(d); d.addEventListener('close', () => { document.documentElement.classList.remove('kunci'); d.innerHTML = ''; }); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-tutup-b]')) d.close(); }); d.addEventListener('scroll', e => { const w = e.target.closest && e.target.closest('.geser'); if (w) Geser.tandai(w); }, true); d.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key], w = $('.geser', d); if (k && w) { e.preventDefault(); Geser.ke(w, Geser.kini(w) + k); } }); }
-    d.setAttribute('aria-label', 'Tampilan ' + x.nama); d.innerHTML = `<div class="besar-a"><b>${esc(x.nama)}</b>${x.demo ? `<a class="tombol" href="${esc(x.demo)}" target="_blank" rel="noopener" data-prod="${x.id}">Coba Demo${ik('external-link')}</a>` : ''}<button type="button" class="tutup-b" data-tutup-b aria-label="Tutup">${ik('x')}</button></div>${this.isi(x, true)}`;
-    document.documentElement.classList.add('kunci'); d.showModal(); const w = $('.geser', d); this.ke(w, i, false); this.tandai(w); $('.deret-s', w).focus({ preventScroll: true });
-  }
-};
-document.addEventListener('scroll', e => { const w = e.target.closest && e.target.closest('.rak .geser'); if (w) Geser.tandai(w); }, true);
 let saringan = 'Semua';
-/* teks yang terpotong batas huruf ditampilkan sampai kalimat utuh terakhir */
-const utuh = t => { t = String(t || '').trim(); if (t.length < 225 || /[.!?…)"]$/.test(t)) return t; const a = Math.max(t.lastIndexOf('. '), t.lastIndexOf('! '), t.lastIndexOf('? ')); return a > 70 ? t.slice(0, a + 1) : t.slice(0, t.lastIndexOf(' ')).replace(/[,;:]$/, '') + '…'; };
 function gambarPorto() {
   const pr = RM.konten.produk, rak = $('#rak'), sar = $('#saring');
-  if (pr.length) {
-    const kat = ['Semua', ...['Pendidikan', 'Bisnis', 'Lainnya'].filter(k => pr.some(x => x.kategori === k))]; if (!kat.includes(saringan)) saringan = 'Semua';
-    $('#ketPorto').textContent = 'Web yang sudah jadi. Bisa dipakai langsung atau disesuaikan.'; rak.className = 'rak' + (pr.length === 1 ? ' satu' : pr.length === 2 ? ' dua' : ''); const ft = x => x.fitur.filter(f => !/^(dll|dst)\.?$/i.test(f)).slice(0, pr.length === 1 ? 8 : 5);
-    sar.hidden = kat.length < 3; sar.innerHTML = kat.map(k => `<button type="button" aria-pressed="${k === saringan}">${k}</button>`).join('');
-    rak.innerHTML = pr.map(x => `<li class="prod" data-kat="${x.kategori}" ${saringan !== 'Semua' && x.kategori !== saringan ? 'hidden' : ''}><div class="layar">${x.gambar ? Geser.isi(x) : `<span class="tanpa-gbr" style="background:${LATAR[x.kategori]}"><img src="img/3d/kat-${x.kategori.toLowerCase()}.webp" alt="" width="560" height="460" loading="lazy"></span>`}</div><div class="ket"><span class="tag ${x.kategori}">${x.kategori}</span><h3>${esc(x.nama)}</h3>${x.masalah || x.hasil ? `<dl>${x.masalah ? `<div><dt>Sebelumnya</dt><dd>${esc(utuh(x.masalah))}</dd></div>` : ''}${x.hasil ? `<div><dt>Sekarang</dt><dd>${esc(utuh(x.hasil))}</dd></div>` : ''}</dl>` : ''}${ft(x).length ? `<p class="fit">${ft(x).map(f => `<span>${esc(f)}</span>`).join('')}</p>` : ''}<div class="aksi">${x.demo ? `<a class="tombol" href="${esc(x.demo)}" target="_blank" rel="noopener" data-prod="${x.id}">Coba Demo${ik('external-link')}</a>` : `<button type="button" class="tombol gelap" data-tanya="${esc(x.nama)}">Minta demo</button>`}<button type="button" class="tautan" data-mau="${x.id}">Mau yang seperti ini</button></div></div></li>`).join('');
-  } else {
-    $('#judulPorto').textContent = 'Ketuk kertasnya, lihat jadinya'; $('#ketPorto').textContent = 'Enam contoh yang bisa langsung kamu coba. Isinya bukan data pelanggan.'; rak.className = 'rak contoh';
-    sar.innerHTML = ['Semua', 'Pendidikan', 'Bisnis', 'Lainnya'].map(k => `<button type="button" aria-pressed="${k === saringan}">${k}</button>`).join('');
-    rak.innerHTML = P.map((d, i) => `<li data-kat="${d.kat}"><button type="button" class="balik" style="--r:${[-1.6, 1.2, -.7, 1.5, -1.1, .9][i]}deg" aria-pressed="${i === 1}" aria-label="${d.dari}, balik untuk melihat ${d.jadi}"><span class="muka app" style="--c:${d.c}">${app(d).replace(/<(\/?)div/g, '<$1span')}</span></button><h3>${d.dari} jadi ${d.jadi.replace('Web', 'web')}</h3><p>${d.ket}</p><div class="aksi"><a class="tombol" href="demo.html#${d.id}">Coba Demo${ik('arrow-right')}</a><button type="button" class="tautan" data-contoh="${i}">Mau yang seperti ini</button></div></li>`).join('');
-    huruf.then(() => $$('.balik', rak).forEach((b, i) => { const c = RMK.kertas(P[i], 440); c.className = 'muka'; b.prepend(c); }));
-  }
+  if (pr.length) return RM.Karya.isi(pr);
+  $('#judulPorto').textContent = 'Ketuk kertasnya, lihat jadinya'; $('#ketPorto').textContent = 'Enam contoh yang bisa langsung kamu coba. Isinya bukan data pelanggan.'; rak.className = 'rak contoh';
+  sar.innerHTML = ['Semua', 'Pendidikan', 'Bisnis', 'Lainnya'].map(k => `<button type="button" data-k="${k}" aria-pressed="${k === saringan}">${k}</button>`).join('');
+  rak.innerHTML = P.map((d, i) => `<li data-kat="${d.kat}"><button type="button" class="balik" style="--r:${[-1.6, 1.2, -.7, 1.5, -1.1, .9][i]}deg" aria-pressed="${i === 1}" aria-label="${d.dari}, balik untuk melihat ${d.jadi}"><span class="muka app" style="--c:${d.c}">${app(d).replace(/<(\/?)div/g, '<$1span')}</span></button><h3>${d.dari} jadi ${d.jadi.replace('Web', 'web')}</h3><p>${d.ket}</p><div class="aksi"><a class="tombol" href="demo.html#${d.id}">Coba Demo${ik('arrow-right')}</a><button type="button" class="tautan" data-contoh="${i}">Mau yang seperti ini</button></div></li>`).join('');
+  huruf.then(() => $$('.balik', rak).forEach((b, i) => { const c = RMK.kertas(P[i], 440); c.className = 'muka'; b.prepend(c); }));
 }
 const inisial = n => n.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(x => !/^(bu|ibu|pak|bapak|kak|mas|mbak)$/i.test(x)).slice(0, 2).map(x => x[0] || '').join('').toUpperCase() || 'RM';
 
@@ -56,7 +30,7 @@ const Testi = {
     this.d = d; this.u = d.map((_, i) => i); ['#testimoni', '#navTesti', '#kakiTesti'].forEach(x => $(x).hidden = !d.length); if (!d.length) return;
     const n = d.length, muka = x => x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy" decoding="async" data-inisial="${esc(inisial(x.nama))}">` : `<i>${esc(inisial(x.nama))}</i>`;
     $('#ketTesti').hidden = $('#orang').hidden = $('#arahT').hidden = n < 2; const el = $('#isiTesti'); el.dataset.n = n;
-    el.innerHTML = d.map((x, i) => { const p = x.produk && RM.konten.produk.find(y => y.id === x.produk); return `<figure class="testi" data-i="${i}"><span class="petik" aria-hidden="true">“</span>${x.bintang ? `<div class="bintang" role="img" aria-label="${x.bintang} dari 5 bintang">${[1, 2, 3, 4, 5].map(b => `<span class="${b <= x.bintang ? 'isi-b' : ''}">${ik('star')}</span>`).join('')}</div>` : ''}<blockquote class="${x.isi.length > 260 ? 'panjang' : x.isi.length < 90 ? 'pendek' : ''}">${esc(x.isi)}</blockquote><figcaption><span class="wajah">${muka(x)}</span><span><b>${esc(x.nama)}</b>${x.instansi ? `<small>${esc(x.instansi)}</small>` : ''}</span></figcaption>${p ? `<div class="pakai">${p.gambar ? `<img src="${esc(p.gambar)}" alt="" loading="lazy" decoding="async">` : ''}<span><small>Web yang dipakai</small><b>${esc(p.nama)}</b></span>${p.demo ? `<a href="${esc(p.demo)}" target="_blank" rel="noopener" data-prod="${p.id}">Lihat demo${ik('external-link')}</a>` : `<a href="#portfolio">Lihat webnya${ik('arrow-right')}</a>`}</div>` : ''}</figure>`; }).join('');
+    el.innerHTML = d.map((x, i) => { const p = x.produk && RM.konten.produk.find(y => y.id === x.produk); return `<figure class="testi" data-i="${i}"><span class="petik" aria-hidden="true">“</span>${x.bintang ? `<div class="bintang" role="img" aria-label="${x.bintang} dari 5 bintang">${[1, 2, 3, 4, 5].map(b => `<span class="${b <= x.bintang ? 'isi-b' : ''}">${ik('star')}</span>`).join('')}</div>` : ''}<blockquote class="${x.isi.length > 260 ? 'panjang' : x.isi.length < 90 ? 'pendek' : ''}">${esc(x.isi)}</blockquote><figcaption><span class="wajah">${muka(x)}</span><span><b>${esc(x.nama)}</b>${x.instansi ? `<small>${esc(x.instansi)}</small>` : ''}</span></figcaption>${p ? `<div class="pakai">${p.gambar ? `<img src="${esc(p.gambar)}" alt="" loading="lazy" decoding="async">` : ''}<span><small>Web yang dipakai</small><b>${esc(p.nama)}</b></span>${p.demo ? `<a href="${esc(p.demo)}" target="_blank" rel="noopener" data-prod="${p.id}">Lihat demo${ik('external-link')}</a>` : `<a href="#portfolio" data-buka-k="${p.id}">Lihat webnya${ik('arrow-right')}</a>`}</div>` : ''}</figure>`; }).join('');
     $('#orang').innerHTML = d.map((x, i) => `<button type="button" data-orang="${i}"><span class="wajah">${muka(x)}</span><span><b>${esc(x.nama)}</b>${x.instansi ? `<small>${esc(x.instansi)}</small>` : ''}</span></button>`).join('');
     this.susun(); if (this.siap) return; this.siap = true; this.seret(el);
     new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); if (this.d.length > 1 && !tenang.matches) { el.classList.add('ajak'); setTimeout(() => el.classList.remove('ajak'), 1500); } } }, { threshold: .6 }).observe(el);
@@ -124,14 +98,14 @@ function isi(k) {
   $('#faq').hidden = !k.faq.length; $$('a[href="#faq"]').forEach(x => x.hidden = !k.faq.length); $('#isiFaq').innerHTML = k.faq.map((x, i) => `<details ${i ? '' : 'open'}><summary>${esc(x.tanya)}${ik('chevron-down')}</summary><p>${esc(x.jawab)}</p></details>`).join('');
   Kanal.isi(a);
   rute(); const mau = new URLSearchParams(location.search).get('mau'), x = P.find(d => d.id === mau); if (x) { history.replaceState(null, '', location.pathname + '#portfolio'); RM.minta({ kategori: x.kat, fitur: x.f }); }
-  RM.titipan(); if (a.obrolan && RM.siap) muat('js/chat.js?v=80ca5c82');
+  RM.titipan(); if (a.obrolan && RM.siap) muat('js/chat.js?v=8dd0170c');
 }
 const muat = u => new Promise((y, n) => { const s = document.createElement('script'); s.src = u; s.onload = y; s.onerror = n; document.body.append(s); });
 
 /* pustaka 3D dimuat sekali, dipakai layar pertama dan panggung Layanan */
-let tiga; window.RMTiga = u => tiga = tiga || muat(u || 'js/tiga.js?v=80ca5c82').then(() => { if (!window.Panggung3D) throw 0; });
+let tiga; window.RMTiga = u => tiga = tiga || muat(u || 'js/tiga.js?v=8dd0170c').then(() => { if (!window.Panggung3D) throw 0; });
 document.addEventListener('panggung:pilih', e => { e.preventDefault(); RM.minta({ kategori: e.detail.grup, fiturs: e.detail.fitur }); });
-document.addEventListener('panggung:contoh', e => { e.preventDefault(); const b = $$('#saring button').find(x => x.textContent === e.detail.grup); if (b) b.click(); $('#portfolio').scrollIntoView({ behavior: tenang.matches ? 'auto' : 'smooth' }); });
+document.addEventListener('panggung:contoh', e => { e.preventDefault(); const b = $$('#saring button').find(x => x.dataset.k === e.detail.grup); if (b) b.click(); $('#portfolio').scrollIntoView({ behavior: tenang.matches ? 'auto' : 'smooth' }); });
 
 /* ---------- jalur enam langkah: garis menyambung gambar, terisi saat digulir ---------- */
 function rute() {
@@ -175,23 +149,16 @@ const Alur = {
 };
 Alur.mulai(); RM.alur = Alur;
 
-/* gambar produk yang belum sampai di hosting: slidenya dibuang; kalau itu satu-satunya, diganti ilustrasi kategorinya */
-document.addEventListener('error', e => { const t = e.target, l = t.closest && t.closest('.prod .layar'); if (!l || t.closest('.tanpa-gbr')) return; const sl = t.closest('.sl'), kk = t.closest('.kecil-k button'), w = l.querySelector('.geser');
-  if (w && $('.deret-s', w).children.length > 1) { const i = sl ? [...sl.parentNode.children].indexOf(sl) : [...kk.parentNode.children].indexOf(kk), d = $('.deret-s', w).children[i], q = $$('.kecil-k button', l)[i]; if (d) d.remove(); if (q) q.remove(); $$('.kecil-k button', l).forEach((b, j) => { b.dataset.keG = j; }); $$('.sl', w).forEach((b, j) => { b.dataset.besar = j; }); delete w.dataset.i; if ($('.deret-s', w).children.length < 2) { w.classList.add('tunggal'); $$('.pnh,.ke', w).forEach(x => x.remove()); } else Geser.tandai(w); return; }
-  const k = t.closest('.prod').dataset.kat; l.innerHTML = `<span class="tanpa-gbr" style="background:${LATAR[k]}"><img src="img/3d/kat-${k.toLowerCase()}.webp" alt="" width="560" height="460"></span>`; }, true);
-
 /* ---------- klik ---------- */
 document.addEventListener('click', e => {
-  const gs = e.target.closest('[data-arah],[data-besar],[data-ke-g]'); if (gs) { const w = gs.closest('.geser') || gs.closest('.layar').querySelector('.geser'); if ('arah' in gs.dataset) Geser.ke(w, Geser.kini(w) + +gs.dataset.arah); else if ('keG' in gs.dataset) Geser.ke(w, +gs.dataset.keG); else Geser.buka(w.dataset.geser, +gs.dataset.besar); return; }
-  const m = e.target.closest('[data-minta],[data-wa],[data-tanya],[data-mau],[data-contoh],[data-prod],.balik,#saring button,#nav a,#burger,[data-ke]'); if (!m) return; const d = m.dataset;
+  const m = e.target.closest('[data-minta],[data-wa],[data-tanya],[data-contoh],[data-prod],.balik,#saring button,#nav a,#burger,[data-ke]'); if (!m) return; const d = m.dataset;
   if (m.matches('[data-prod]')) return RM.hitung('p', d.prod);
   if (m.matches('[data-minta]')) return tutupNav(), RM.minta({ kategori: d.kategori, fitur: d.fitur, paket: d.paket });
   if (m.matches('[data-wa]')) return RM.bukaWa(RM.sapaan);
   if (m.matches('[data-tanya]')) return RM.bukaWa(`Halo RM Digital Studio, saya mau lihat demo ${d.tanya}.`);
-  if (m.matches('[data-mau]')) { const x = RM.konten.produk.find(y => y.id === d.mau); RM.hitung('p', x.id); return RM.minta({ kategori: x.kategori, produk: x.nama, produk_id: x.id, fiturs: x.fitur }); }
   if (m.matches('[data-contoh]')) { const x = P[d.contoh]; return RM.minta({ kategori: x.kat, fitur: x.f }); }
   if (m.matches('.balik')) return m.setAttribute('aria-pressed', m.getAttribute('aria-pressed') !== 'true');
-  if (m.matches('#saring button')) { saringan = m.textContent; $$('#saring button').forEach(b => b.setAttribute('aria-pressed', b === m)); return $$('#rak > li').forEach(l => l.hidden = saringan !== 'Semua' && l.dataset.kat !== saringan); }
+  if (m.matches('#saring button')) { if (RM.Karya.hidup()) return RM.Karya.saring(d.k); saringan = d.k; $$('#saring button').forEach(b => b.setAttribute('aria-pressed', b === m)); return $$('#rak > li').forEach(l => l.hidden = saringan !== 'Semua' && l.dataset.kat !== saringan); }
   if (m.id === 'burger') { const b = !$('#nav').classList.contains('buka'); $('#nav').classList.toggle('buka', b); m.setAttribute('aria-expanded', b); m.setAttribute('aria-label', b ? 'Tutup menu' : 'Buka menu'); m.innerHTML = ik(b ? 'x' : 'menu'); return; }
   if (m.matches('#nav a')) return tutupNav();
   if (m.matches('[data-ke]')) scrollTo({ top: panggung.offsetTop + (panggung.offsetHeight - innerHeight + atasT()) * +d.ke, behavior: tenang.matches ? 'auto' : 'smooth' });
@@ -213,7 +180,7 @@ const ruang = () => { const l = langkah[0]; return l.offsetTop + l.offsetHeight 
 teks(gulir()); addEventListener('scroll', () => { if (!panggung.classList.contains('siap') && !panggung.classList.contains('tanpa3d')) teks(gulir()); }, { passive: true });
 /* HP yang sangat lemah atau mode hemat data mendapat gambar diam, bukan 3D */
 const lemah = (navigator.deviceMemory && navigator.deviceMemory <= 1) || (navigator.connection && navigator.connection.saveData) || !window.WebGL2RenderingContext;
-function muat3d() { ['meja.bin', 'meja.webp', 'meja-alas.webp'].forEach(f => fetch('img/ruang/' + f + '?v=80ca5c82').catch(() => { })); const lg = new Image; lg.src = 'img/tanda.png'; Promise.all([RMTiga(), huruf, lg.decode().catch(() => { })]).then(() => RMBeranda({ panggung, kanvas, teks, gulir, tenang, ruang, logo: lg.naturalWidth ? lg : null, gagal: datar })).catch(datar); }
+function muat3d() { ['meja.bin', 'meja.webp', 'meja-alas.webp'].forEach(f => fetch('img/ruang/' + f + '?v=8dd0170c').catch(() => { })); const lg = new Image; lg.src = 'img/tanda.png'; Promise.all([RMTiga(), huruf, lg.decode().catch(() => { })]).then(() => RMBeranda({ panggung, kanvas, teks, gulir, tenang, ruang, logo: lg.naturalWidth ? lg : null, gagal: datar })).catch(datar); }
 if (lemah) datar(); else { const f = () => (window.requestIdleCallback || (g => setTimeout(g, 120)))(muat3d, { timeout: 1200 }); document.readyState === 'complete' ? f() : addEventListener('load', f); }
 
 const awalKon = () => RM.siapkanGambar(['kon-1', 'kon-2', 'kat-pendidikan', 'kat-bisnis', 'kat-lainnya']); addEventListener('load', () => setTimeout(awalKon, lemah ? 9000 : 4500)); document.addEventListener('pointerover', e => { if (e.target.closest && e.target.closest('[data-minta]')) awalKon(); }, { passive: true });

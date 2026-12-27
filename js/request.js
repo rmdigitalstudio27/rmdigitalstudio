@@ -121,15 +121,15 @@ function kirim() {
 /* ---------------- buka dan tutup ---------------- */
 RM.minta = (awal = {}) => {
   if (!RM.konten) return; if (S.selesai) S = Object.assign(kosong(), { nama: S.nama, wa: S.wa });
-  if (awal.kategori) { if (S.kategori !== awal.kategori) S.fitur = []; S.kategori = awal.kategori; S.ke = 1; } (awal.fiturs || []).forEach(f => { if (!S.fitur.includes(f)) S.fitur.push(f); });
+  if (awal.kategori) { if (S.kategori !== awal.kategori) S.fitur = []; S.kategori = awal.kategori; S.ke = 1; } /* fitur bawaan produk yang dilihat sebelumnya, atau yang baru saja dilepas, tidak ikut terbawa */ if (awal.semua) { const buang = [...(S.asal || []), ...awal.semua]; S.fitur = S.fitur.filter(f => !buang.includes(f)); S.asal = awal.semua; } (awal.fiturs || []).forEach(f => { if (!S.fitur.includes(f)) S.fitur.push(f); });
   if (awal.fitur && !S.fitur.includes(awal.fitur)) S.fitur.push(awal.fitur);
   if (awal.produk) { S.produk = awal.produk; S.produk_id = awal.produk_id || ''; } if (awal.paket) S.paket = awal.paket;
-  S.mulai = Math.min(S.mulai, Date.now()); if (!pop.firstChild) kerangka(); gambar(awal.fitur); if (!pop.open) { pop.showModal(); history.pushState({ rm: 1 }, ''); document.documentElement.style.overflow = 'hidden'; } $('#popJudul', pop).focus({ preventScroll: true });
+  S.mulai = Math.min(S.mulai, Date.now()); if (!pop.firstChild) kerangka(); gambar(awal.fitur); if (!pop.open) { pop.showModal(); history.scrollRestoration = 'manual'; history.pushState({ rm: 1 }, ''); document.documentElement.style.overflow = 'hidden'; } $('#popJudul', pop).focus({ preventScroll: true });
   RM.siapkanGambar(['kon-1', 'kon-2', 'kon-4', 'kon-5', 'kon-6']); RM.hangatkan(); RM.hitung && RM.hitung('f');
 };
 const beres = () => { document.documentElement.style.overflow = ''; if (S.selesai) S = Object.assign(kosong(), { nama: S.nama, wa: S.wa }); };
 const tutup = () => { if (pop.open) { pop.close(); if (history.state && history.state.rm) history.back(); } };
-addEventListener('popstate', () => { if (pop.open) pop.close(); }); pop.addEventListener('close', beres); pop.addEventListener('cancel', e => { e.preventDefault(); tutup(); });
+addEventListener('popstate', () => { if (pop.open) pop.close(); if (!history.state) setTimeout(() => { history.scrollRestoration = 'auto'; }, 60); }); pop.addEventListener('close', beres); pop.addEventListener('cancel', e => { e.preventDefault(); tutup(); });
 pop.addEventListener('click', e => { if (e.target === pop) { const r = pop.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return tutup(); } const b = e.target.closest('button'); if (!b) return; if ('tutup' in b.dataset) tutup(); if ('mundur' in b.dataset) ke(S.ke - 1); if ('ulang' in b.dataset) { S = Object.assign(kosong(), { nama: S.nama, wa: S.wa }); ke(0); } if ('waLagi' in b.dataset) { S.dibuka = RM.bukaWa(pesan()); gambar(); } });
 pop.addEventListener('submit', e => { e.preventDefault(); if (!periksa()) return; if (S.ke < AKHIR) ke(S.ke + 1); else kirim(); });
 /* menekan kartu layanan langsung melanjutkan; dengan papan ketik tetap lewat tombol Lanjut */
