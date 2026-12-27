@@ -69,12 +69,12 @@ function isi(k) {
   $('#faq').hidden = !k.faq.length; $$('a[href="#faq"]').forEach(x => x.hidden = !k.faq.length); $('#isiFaq').innerHTML = k.faq.map((x, i) => `<details ${i ? '' : 'open'}><summary>${esc(x.tanya)}${ik('chevron-down')}</summary><p>${esc(x.jawab)}</p></details>`).join('');
   Kanal.isi(a);
   rute(); const mau = new URLSearchParams(location.search).get('mau'), x = P.find(d => d.id === mau); if (x) { history.replaceState(null, '', location.pathname + '#portfolio'); RM.minta({ kategori: x.kat, fitur: x.f }); }
-  RM.titipan(); if (a.obrolan && RM.siap) muat('js/chat.js?v=b3115b60');
+  RM.titipan(); if (a.obrolan && RM.siap) muat('js/chat.js?v=e91e7c5f');
 }
 const muat = u => new Promise((y, n) => { const s = document.createElement('script'); s.src = u; s.onload = y; s.onerror = n; document.body.append(s); });
 
 /* pustaka 3D dimuat sekali, dipakai layar pertama dan panggung Layanan */
-let tiga; window.RMTiga = u => tiga = tiga || muat(u || 'js/tiga.js?v=b3115b60').then(() => { if (!window.Panggung3D) throw 0; });
+let tiga; window.RMTiga = u => tiga = tiga || muat(u || 'js/tiga.js?v=e91e7c5f').then(() => { if (!window.Panggung3D) throw 0; });
 document.addEventListener('panggung:pilih', e => { e.preventDefault(); RM.minta({ kategori: e.detail.grup, fiturs: e.detail.fitur }); });
 document.addEventListener('panggung:contoh', e => { e.preventDefault(); const b = $$('#saring button').find(x => x.dataset.k === e.detail.grup); if (b) b.click(); $('#portfolio').scrollIntoView({ behavior: tenang.matches ? 'auto' : 'smooth' }); });
 
@@ -151,7 +151,7 @@ const ruang = () => { const l = langkah[0]; return l.offsetTop + l.offsetHeight 
 teks(gulir()); addEventListener('scroll', () => { if (!panggung.classList.contains('siap') && !panggung.classList.contains('tanpa3d')) teks(gulir()); }, { passive: true });
 /* HP yang sangat lemah atau mode hemat data mendapat gambar diam, bukan 3D */
 const lemah = (navigator.deviceMemory && navigator.deviceMemory <= 1) || (navigator.connection && navigator.connection.saveData) || !window.WebGL2RenderingContext;
-function muat3d() { ['meja.bin', 'meja.webp', 'meja-alas.webp'].forEach(f => fetch('img/ruang/' + f + '?v=b3115b60').catch(() => { })); const lg = new Image; lg.src = 'img/tanda.png'; Promise.all([RMTiga(), huruf, lg.decode().catch(() => { })]).then(() => RMBeranda({ panggung, kanvas, teks, gulir, tenang, ruang, logo: lg.naturalWidth ? lg : null, gagal: datar })).catch(datar); }
+function muat3d() { ['meja.bin', 'meja.webp', 'meja-alas.webp'].forEach(f => fetch('img/ruang/' + f + '?v=e91e7c5f').catch(() => { })); const lg = new Image; lg.src = 'img/tanda.png'; Promise.all([RMTiga(), huruf, lg.decode().catch(() => { })]).then(() => RMBeranda({ panggung, kanvas, teks, gulir, tenang, ruang, logo: lg.naturalWidth ? lg : null, gagal: datar })).catch(datar); }
 if (lemah) datar(); else { const f = () => (window.requestIdleCallback || (g => setTimeout(g, 120)))(muat3d, { timeout: 1200 }); document.readyState === 'complete' ? f() : addEventListener('load', f); }
 
 const awalKon = () => RM.siapkanGambar(['kon-1', 'kon-2', 'kat-pendidikan', 'kat-bisnis', 'kat-lainnya']); addEventListener('load', () => setTimeout(awalKon, lemah ? 9000 : 4500)); document.addEventListener('pointerover', e => { if (e.target.closest && e.target.closest('[data-minta]')) awalKon(); }, { passive: true });

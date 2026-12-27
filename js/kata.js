@@ -9,8 +9,8 @@ const inisial = n => n.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(x => 
 /* nama yang diisi dengan nama produk dianggap web yang dipakai, lalu sekolah atau usahanya yang tampil sebagai pemberi testimoni.
    Wajah: foto orangnya, atau logo klien yang namanya sama, atau inisial */
 function rapi(x, klien) {
-  const P = RM.konten.produk, cocok = P.find(p => sama(p.nama, x.nama) || sama(RM.Karya.belah(p)[0], x.nama)), produk = P.find(p => p.id === x.produk) || cocok, tukar = cocok && x.instansi, nama = tukar ? x.instansi : x.nama, instansi = tukar ? '' : x.instansi, kl = klien.find(k => k.logo && (sama(k.nama, x.instansi) || sama(k.nama, x.nama)));
-  return { nama, instansi, produk, isi: RM.utuh(x.isi), bintang: x.bintang, foto: x.foto, logo: !x.foto && kl ? kl.logo : '' };
+  const P = RM.konten.produk, polos = s => s.trim().replace(/^["“”']+([\s\S]*?)["“”']+$/, '$1').trim(), cocok = P.find(p => sama(p.nama, x.nama) || sama(RM.Karya.belah(p)[0], x.nama)), produk = P.find(p => p.id === x.produk) || cocok, tukar = cocok && x.instansi, nama = tukar ? x.instansi : x.nama, instansi = tukar || sama(x.nama, x.instansi) ? '' : x.instansi, kl = klien.find(k => k.logo && (sama(k.nama, x.instansi) || sama(k.nama, x.nama)));
+  return { nama, instansi, produk, isi: RM.utuh(polos(x.isi)), bintang: x.bintang, foto: x.foto, logo: !x.foto && kl ? kl.logo : '' };
 }
 const muka = x => x.foto || x.logo ? `<img class="${x.foto ? '' : 'logo'}" src="${esc(x.foto || x.logo)}" alt="" loading="lazy" decoding="async" draggable="false" data-inisial="${esc(inisial(x.nama))}">` : `<i>${esc(inisial(x.nama))}</i>`;
 
@@ -21,10 +21,18 @@ const Testi = {
     $('#ketTesti').hidden = $('#arahT').hidden = n < 2; el.dataset.n = n;
     el.innerHTML = d.map((x, i) => { const p = x.produk, g = p && RM.Karya.gbr(p)[0]; return `<figure class="testi${x.bintang ? '' : ' tanpa-b'}" data-i="${i}"><span class="petik" aria-hidden="true">“</span>${x.bintang ? `<div class="bintang" role="img" aria-label="${x.bintang} dari 5 bintang">${[1, 2, 3, 4, 5].map(b => `<span class="${b <= x.bintang ? 'isi-b' : ''}">${ik('star')}</span>`).join('')}</div>` : ''}<blockquote class="${x.isi.length > 260 ? 'panjang' : x.isi.length < 90 ? 'pendek' : ''}">${esc(x.isi)}</blockquote>${x.isi.length > 260 ? '<button type="button" class="semua-t" data-semua-t>Baca semua</button>' : ''}<figcaption><span class="wajah">${muka(x)}</span><span><b>${esc(x.nama)}</b>${x.instansi ? `<small>${esc(x.instansi)}</small>` : ''}</span></figcaption>${p ? `<div class="pakai">${g ? `<img src="${esc(g)}" alt="" loading="lazy" decoding="async">` : ''}<span><small>Web yang dipakai</small><b>${esc(RM.Karya.belah(p)[0])}</b></span>${p.demo ? `<a href="${esc(p.demo)}" target="_blank" rel="noopener" data-prod="${p.id}">Lihat demo${ik('external-link')}</a>` : `<a href="#portfolio" data-buka-k="${p.id}">Lihat webnya${ik('arrow-right')}</a>`}</div>` : ''}</figure>`; }).join('');
     const org = x => `<span class="wajah">${muka(x)}</span><span><b>${esc(x.nama)}</b>${x.instansi ? `<small>${esc(x.instansi)}</small>` : ''}</span>`; $('#orang').innerHTML = n < 2 ? `<div class="satu">${org(d[0])}</div>` : d.map((x, i) => `<button type="button" data-orang="${i}">${org(x)}</button>`).join('');
-    this.susun(); this.ukur(); if (this.siap) return; this.siap = true; addEventListener('resize', () => this.ukur()); this.seret(el);
+    this.susun(); this.ukur(); this.olah = false; if (this.dekat) this.logo(); if (this.siap) return; this.siap = true; addEventListener('resize', () => this.ukur()); this.seret(el); new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); this.dekat = true; this.logo(); } }, { rootMargin: '900px' }).observe($('#testimoni'));
     new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); if (this.d.length > 1 && !tenang.matches) { el.classList.add('ajak'); setTimeout(() => el.classList.remove('ajak'), 1500); } } }, { threshold: .6 }).observe(el);
   },
   susun() { const el = $('#isiTesti'); this.u.forEach((i, k) => { const c = $(`.testi[data-i="${i}"]`, el); c.style.setProperty('--k', k); c.classList.toggle('jauh', k > 2); c.inert = k > 0; c.setAttribute('aria-hidden', k > 0); c.style.zIndex = 20 - k; }); $$('#orang button').forEach((b, i) => { const p = i === this.u[0]; b.setAttribute('aria-pressed', p); if (p && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollTo({ left: b.offsetLeft - b.parentNode.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); }); $('#hitT').textContent = `${this.u[0] + 1} dari ${this.d.length}`; },
+  /* logo yang dipakai sebagai foto: latar polosnya dibuang lalu ditampilkan utuh di dalam lingkaran. Foto orang dibiarkan memenuhi lingkaran */
+  async logo() {
+    if (this.olah) return; this.olah = true; const d = this.d;
+    for (const u of new Set(d.map(x => x.foto || x.logo).filter(Boolean))) {
+      let o; try { o = await RM.olahLogo(u); } catch (e) { continue; } if (d !== this.d) return; if (o.foto) continue; const m = 100 / Math.hypot(1, o.r);
+      $$('.testimoni .wajah img').forEach(g => { if (g.getAttribute('src') !== u) return; g.src = o.src; g.className = 'utuh-l'; g.style.cssText = `width:${(m * o.r).toFixed(1)}%;height:${m.toFixed(1)}%`; }); await new Promise(y => setTimeout(y));
+    }
+  },
   ukur() { $$('.semua-t').forEach(b => { const q = b.previousElementSibling; b.hidden = !q.classList.contains('utuh') && q.scrollHeight <= q.clientHeight + 3; }); },
   atas() { return $(`#isiTesti .testi[data-i="${this.u[0]}"]`); },
   /* arah 1: kartu atas dilempar ke belakang; -1: kartu paling belakang kembali ke depan */

@@ -24,6 +24,7 @@
     return { src: c.toDataURL('image/webp', .92), r: c.width / c.height, foto };
   }
 
+  RM.olahLogo = async u => olah(await muat(u));
   const Klien = {
     kini: -1, tahan: 0,
     async isi(d, judul) {
